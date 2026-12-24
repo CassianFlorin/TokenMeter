@@ -55,6 +55,15 @@ final class NotchWindowController: ObservableObject {
 
     // MARK: - Current Island Visual Dimensions
 
+    // Fixed target sizes for inner views so spring morphs never re-layout content mid-animation
+    var peekingSize: CGSize {
+        CGSize(width: 444, height: hasPhysicalNotch ? 156 : 148)
+    }
+
+    var expandedSize: CGSize {
+        CGSize(width: 472, height: showingSettings ? 536 : 584)
+    }
+
     var currentIslandSize: CGSize {
         switch phase {
         case .collapsed:
@@ -71,9 +80,9 @@ final class NotchWindowController: ObservableObject {
                     : CGSize(width: 118, height: 24)
             }
         case .peeking:
-            return CGSize(width: 444, height: hasPhysicalNotch ? 156 : 148)
+            return peekingSize
         case .expanded:
-            return CGSize(width: 472, height: showingSettings ? 536 : 584)
+            return expandedSize
         }
     }
 
@@ -84,8 +93,8 @@ final class NotchWindowController: ObservableObject {
         hoverOpenTask = nil
         hoverCloseTask?.cancel()
         hoverCloseTask = nil
-        showingSettings = showSettings
-        withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+        withAnimation(.interactiveSpring(response: 0.24, dampingFraction: 0.86, blendDuration: 0.05)) {
+            showingSettings = showSettings
             phase = .expanded
         }
         updateMousePassthrough(forceInteractive: true)
@@ -100,8 +109,8 @@ final class NotchWindowController: ObservableObject {
         hoverCloseTask?.cancel()
         hoverCloseTask = nil
         isPinned = false
-        showingSettings = false
-        withAnimation(.spring(response: 0.22, dampingFraction: 0.88)) {
+        withAnimation(.interactiveSpring(response: 0.20, dampingFraction: 0.90, blendDuration: 0.05)) {
+            showingSettings = false
             phase = .collapsed
         }
         updateMousePassthrough(forceInteractive: false)
@@ -116,11 +125,14 @@ final class NotchWindowController: ObservableObject {
     }
 
     func toggleSettings() {
-        showingSettings.toggle()
-        if showingSettings {
-            if phase != .expanded {
-                expand(showSettings: true)
-            } else {
+        let next = !showingSettings
+        if next && phase != .expanded {
+            expand(showSettings: true)
+        } else {
+            withAnimation(.interactiveSpring(response: 0.22, dampingFraction: 0.88)) {
+                showingSettings = next
+            }
+            if next {
                 activatePanelForTyping()
             }
         }
@@ -270,16 +282,16 @@ final class NotchWindowController: ObservableObject {
             return event
         }
 
-        globalClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+        globalClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
             MainActor.assumeIsolated {
-                self?.handleOutsideClick()
+                self?.handleGlobalClick(isLeftClick: event.type == .leftMouseDown)
             }
         }
         localClickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown]) { [weak self] event in
-            MainActor.assumeIsolated {
-                self?.handleLocalClick()
+            let consumed = MainActor.assumeIsolated {
+                self?.handleLocalClick() ?? false
             }
-            return event
+            return consumed ? nil : event
         }
     }
 
@@ -320,7 +332,7 @@ final class NotchWindowController: ObservableObject {
                         await MainActor.run {
                             guard let self, self.phase == .collapsed else { return }
                             if let rect = self.islandScreenRect(), rect.contains(NSEvent.mouseLocation) {
-                                withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
+                                withAnimation(.interactiveSpring(response: 0.23, dampingFraction: 0.86)) {
                                     self.phase = .peeking
                                 }
                                 self.panel?.ignoresMouseEvents = false
@@ -345,7 +357,7 @@ final class NotchWindowController: ObservableObject {
                     await MainActor.run {
                         guard let self, self.phase == .peeking else { return }
                         if let rect = self.islandScreenRect(), !rect.contains(NSEvent.mouseLocation) {
-                            withAnimation(.spring(response: 0.22, dampingFraction: 0.88)) {
+                            withAnimation(.interactiveSpring(response: 0.20, dampingFraction: 0.90)) {
                                 self.phase = .collapsed
                             }
                             self.panel?.ignoresMouseEvents = true
@@ -361,20 +373,40 @@ final class NotchWindowController: ObservableObject {
         }
     }
 
-    private func handleOutsideClick() {
-        guard phase == .expanded, !isPinned else { return }
+    private func handleGlobalClick(isLeftClick: Bool) {
+        guard store.settings.enableDynamicIsland else { return }
         let pt = NSEvent.mouseLocation
-        if let rect = islandScreenRect(), !rect.contains(pt) {
-            collapse()
+        guard let rect = islandScreenRect() else { return }
+
+        if phase == .expanded {
+            if !isPinned && !rect.contains(pt) {
+                collapse()
+            }
+        } else if isLeftClick && rect.contains(pt) {
+            // Instant 0ms expand even if mouse moved fast before hover enabled hit-testing
+            expand()
         }
     }
 
-    private func handleLocalClick() {
-        // When user clicks on transparent canvas outside the island while expanded
-        guard phase == .expanded, !isPinned else { return }
+    private func handleLocalClick() -> Bool {
+        guard store.settings.enableDynamicIsland else { return false }
         let pt = NSEvent.mouseLocation
-        if let rect = islandScreenRect(), !rect.contains(pt) {
-            collapse()
+        guard let rect = islandScreenRect() else { return false }
+
+        switch phase {
+        case .collapsed, .peeking:
+            if rect.contains(pt) {
+                // Expand immediately on mouseDown (zero SwiftUI TapGesture delay)
+                expand()
+                return true
+            }
+            return false
+        case .expanded:
+            if !isPinned && !rect.contains(pt) {
+                collapse()
+                return true
+            }
+            return false
         }
     }
 

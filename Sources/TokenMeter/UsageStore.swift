@@ -278,6 +278,9 @@ final class UsageStore: ObservableObject {
     @Published var settings: AppSettings {
         didSet {
             saveSettings()
+            if oldValue.menuBarMetric != settings.menuBarMetric {
+                selectedRange = settings.menuBarMetric.correspondingRange
+            }
             applyPrecomputedSelection()
             if oldValue.refreshIntervalMinutes != settings.refreshIntervalMinutes {
                 rescheduleTimer()
@@ -476,15 +479,16 @@ final class UsageStore: ObservableObject {
 
     private func applyPrecomputedSelection() {
         guard !precomputedSnapshots.isEmpty else { return }
-        self.snapshot = precomputedSnapshots[selectedRange] ?? .empty
+        let selectedSnap = precomputedSnapshots[selectedRange] ?? .empty
+        self.snapshot = selectedSnap
         let todaySnap = precomputedSnapshots[.today] ?? .empty
         self.todaySnapshot = todaySnap
         self.todayCostUSD = todaySnap.totalCostUSD
         let monthSnap = precomputedSnapshots[.thisMonth] ?? .empty
         self.monthSnapshot = monthSnap
         self.thisMonthCostUSD = monthSnap.totalCostUSD
-        let menuSnap = precomputedSnapshots[settings.menuBarMetric.correspondingRange] ?? monthSnap
-        self.menuBarCostUSD = menuSnap.totalCostUSD
+        // Keep collapsed/peek/expanded 100% consistent with the currently selected range
+        self.menuBarCostUSD = selectedSnap.totalCostUSD
     }
 
     private func rescheduleTimer() {

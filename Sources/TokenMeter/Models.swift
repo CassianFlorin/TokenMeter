@@ -272,7 +272,7 @@ struct AppSettings: Codable, Equatable, Sendable {
     // Optional per-provider manual override when autoDetectSubscriptions is enabled
     var claudeCustomOverrideUSD: Double? = nil
     var codexCustomOverrideUSD: Double? = nil
-    var menuBarMetric: MenuBarMetric = .thisMonth
+    var menuBarMetric: MenuBarMetric = .days7
     var refreshIntervalMinutes: Int = 5
     var enableDynamicIsland: Bool = true
     var alwaysShowNotchWings: Bool = true
@@ -311,7 +311,7 @@ struct AppSettings: Codable, Equatable, Sendable {
             claudeCustomOverrideUSD = 0
         }
 
-        menuBarMetric = try c.decodeIfPresent(MenuBarMetric.self, forKey: .menuBarMetric) ?? .thisMonth
+        menuBarMetric = try c.decodeIfPresent(MenuBarMetric.self, forKey: .menuBarMetric) ?? .days7
         refreshIntervalMinutes = try c.decodeIfPresent(Int.self, forKey: .refreshIntervalMinutes) ?? 5
         enableDynamicIsland = try c.decodeIfPresent(Bool.self, forKey: .enableDynamicIsland) ?? true
         alwaysShowNotchWings = try c.decodeIfPresent(Bool.self, forKey: .alwaysShowNotchWings) ?? true

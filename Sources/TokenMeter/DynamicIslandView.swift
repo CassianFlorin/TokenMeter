@@ -32,14 +32,14 @@ struct DynamicIslandRootView: View {
             let shape = NotchShape(topCornerRadius: topEarRadius, bottomCornerRadius: bottomCornerRadius)
 
             ZStack(alignment: .top) {
-                // Separate vector shadow layer so CoreAnimation NEVER offscreen-rasterizes the ScrollView!
+                // Lightweight vector backdrop with constant shadow radius so CoreAnimation never re-blurs per frame
                 shape
                     .fill(Color.black)
                     .shadow(
-                        color: Color.black.opacity(controller.phase == .collapsed ? 0.22 : 0.48),
-                        radius: controller.phase == .collapsed ? 3 : 16,
+                        color: Color.black.opacity(controller.phase == .collapsed ? 0.20 : 0.44),
+                        radius: 10,
                         x: 0,
-                        y: controller.phase == .collapsed ? 1 : 8
+                        y: 4
                     )
 
                 islandShell
@@ -48,23 +48,14 @@ struct DynamicIslandRootView: View {
                     .overlay(
                         shape
                             .stroke(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white.opacity(controller.phase == .collapsed ? 0.12 : 0.22),
-                                        Color.white.opacity(controller.phase == .collapsed ? 0.04 : 0.10)
-                                    ],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                ),
-                                lineWidth: 1.0
+                                Color.white.opacity(controller.phase == .collapsed ? 0.10 : 0.16),
+                                lineWidth: 0.9
                             )
                             .allowsHitTesting(false)
                     )
             }
             .frame(width: islandSize.width, height: islandSize.height, alignment: .top)
-            .animation(.spring(response: 0.25, dampingFraction: 0.85), value: controller.phase)
-            .animation(.spring(response: 0.24, dampingFraction: 0.86), value: controller.showingSettings)
-            .animation(.spring(response: 0.24, dampingFraction: 0.86), value: store.settings.alwaysShowNotchWings)
+            .animation(.interactiveSpring(response: 0.22, dampingFraction: 0.88), value: store.settings.alwaysShowNotchWings)
         }
         .frame(width: controller.canvasWidth, height: controller.canvasHeight, alignment: .top)
         .preferredColorScheme(.dark)
@@ -72,31 +63,37 @@ struct DynamicIslandRootView: View {
 
     // MARK: - Island Content Switcher
 
-    @ViewBuilder
     private var islandShell: some View {
-        switch controller.phase {
-        case .collapsed:
-            collapsedView
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    controller.expand()
-                }
-        case .peeking:
-            peekingView
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    controller.expand()
-                }
-        case .expanded:
-            expandedView
+        let peekSize = controller.peekingSize
+        let expSize = controller.expandedSize
+
+        return ZStack(alignment: .top) {
+            if controller.phase == .collapsed {
+                collapsedView
+                    .transition(.opacity)
+            } else {
+                // Keep peeking & expanded at their fixed target sizes so spring morphing is a pure
+                // GPU mask reveal with ZERO per-frame layout passes or ScrollView construction lag!
+                peekingView
+                    .frame(width: peekSize.width, height: peekSize.height, alignment: .top)
+                    .opacity(controller.phase == .peeking ? 1 : 0)
+                    .allowsHitTesting(controller.phase == .peeking)
+
+                expandedView
+                    .frame(width: expSize.width, height: expSize.height, alignment: .top)
+                    .opacity(controller.phase == .expanded ? 1 : 0)
+                    .allowsHitTesting(controller.phase == .expanded)
+            }
         }
     }
 
     // MARK: - 1. Collapsed Ambient Pill
 
     private var collapsedView: some View {
+        let snap = store.snapshot
         let sub = store.totalEffectiveMonthlySubscriptionUSD
-        let roi = sub > 0 ? (store.thisMonthCostUSD / sub) : 0
+        let roiBase = (store.selectedRange == .thisMonth || store.selectedRange == .days30) ? snap.totalCostUSD : store.thisMonthCostUSD
+        let roi = sub > 0 ? (roiBase / sub) : 0
 
         return Group {
             if controller.hasPhysicalNotch {
@@ -182,13 +179,16 @@ struct DynamicIslandRootView: View {
     // MARK: - 2. Hover Peek Card
 
     private var peekingView: some View {
+        let snap = store.snapshot
         let sub = store.totalEffectiveMonthlySubscriptionUSD
-        let roi = sub > 0 ? (store.thisMonthCostUSD / sub) : 0
-        let monthProviders = store.monthSnapshot.providers
-        let agyProvider = monthProviders.first { $0.group == .antigravity }
-        let claudeProvider = monthProviders.first { $0.group == .claude }
-        let codexProvider = monthProviders.first { $0.group == .codex }
-        let topQuotas = Array(store.snapshot.quotas.prefix(3))
+        let isMonthlyROI = (store.selectedRange == .thisMonth || store.selectedRange == .days30)
+        let roiBase = isMonthlyROI ? snap.totalCostUSD : store.thisMonthCostUSD
+        let roi = sub > 0 ? (roiBase / sub) : 0
+        let providers = snap.providers
+        let agyProvider = providers.first { $0.group == .antigravity }
+        let claudeProvider = providers.first { $0.group == .claude }
+        let codexProvider = providers.first { $0.group == .codex }
+        let topQuotas = Array(snap.quotas.prefix(3))
 
         return VStack(spacing: 12) {
             // Top bar flanking notch / bezel
@@ -200,12 +200,15 @@ struct DynamicIslandRootView: View {
                     Text("TokenMeter")
                         .font(.system(size: 11.5, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.9))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
                 Spacer()
                 HStack(spacing: 4) {
                     Text("点击展开")
                         .font(.system(size: 10.5))
                         .foregroundStyle(.white.opacity(0.48))
+                        .lineLimit(1)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 9.5, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.48))
@@ -214,30 +217,37 @@ struct DynamicIslandRootView: View {
             .padding(.horizontal, 28)
             .padding(.top, controller.hasPhysicalNotch ? 10 : 11)
 
-            // Main summary strip
+            // Main summary strip — 100% synced with selectedRange inside Expanded view
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(UsageFormatter.usdPrecise(store.thisMonthCostUSD))
+                        Text(UsageFormatter.usdPrecise(snap.totalCostUSD))
                             .font(.system(size: 22, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .monospacedDigit()
-                        Text("本月")
+                        Text(store.selectedRange.shortLabel)
                             .font(.system(size: 11))
                             .foregroundStyle(.white.opacity(0.5))
                     }
-                    Text("今日 \(UsageFormatter.usdPrecise(store.todayCostUSD)) · \(UsageFormatter.tokens(store.monthSnapshot.totalTokens)) tok")
-                        .font(.system(size: 10.5))
-                        .foregroundStyle(.white.opacity(0.55))
-                        .monospacedDigit()
+                    if store.selectedRange == .today {
+                        Text("本月 \(UsageFormatter.usdPrecise(store.thisMonthCostUSD)) · \(UsageFormatter.tokens(snap.totalTokens)) tok")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(.white.opacity(0.55))
+                            .monospacedDigit()
+                    } else {
+                        Text("今日 \(UsageFormatter.usdPrecise(store.todayCostUSD)) · \(UsageFormatter.tokens(snap.totalTokens)) tok")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(.white.opacity(0.55))
+                            .monospacedDigit()
+                    }
                 }
 
                 Spacer()
 
                 if sub > 0 {
                     VStack(alignment: .trailing, spacing: 4) {
-                        Text(String(format: "%.1f× 回本", roi))
-                            .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                        Text(String(format: isMonthlyROI ? "%.1f× 回本" : "%.1f× 本月回本", roi))
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
                             .foregroundStyle(roi >= 1 ? .green : .orange)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
@@ -699,15 +709,7 @@ struct DynamicIslandRootView: View {
                                 .monospacedDigit()
                         }
 
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(Color.white.opacity(0.08))
-                                Capsule()
-                                    .fill(providerColor(p.group))
-                                    .frame(width: max(3, geo.size.width * ratio))
-                            }
-                        }
-                        .frame(height: 5)
+                        fastProgressBar(ratio: ratio, color: providerColor(p.group), height: 5)
 
                         HStack(spacing: 7) {
                             Text("\(UsageFormatter.tokens(p.totalTokens)) tok")
@@ -817,15 +819,7 @@ struct DynamicIslandRootView: View {
                             .foregroundStyle(color)
                     }
 
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.08))
-                            Capsule()
-                                .fill(color)
-                                .frame(width: max(3, geo.size.width * min(1, displayPct / 100.0)))
-                        }
-                    }
-                    .frame(height: 4.5)
+                    fastProgressBar(ratio: displayPct / 100.0, color: color, height: 4.5)
                 }
             }
         }
@@ -950,6 +944,18 @@ struct DynamicIslandRootView: View {
         case .claude: return .orange
         case .codex: return .green
         }
+    }
+
+    private func fastProgressBar(ratio: Double, color: Color, height: CGFloat) -> some View {
+        let clamped = max(0.012, min(1.0, ratio))
+        return ZStack(alignment: .leading) {
+            Capsule().fill(Color.white.opacity(0.08))
+            Capsule()
+                .fill(color)
+                .scaleEffect(x: clamped, y: 1, anchor: .leading)
+        }
+        .frame(height: height)
+        .clipShape(Capsule())
     }
 
     private func quotaColor(_ pct: Double) -> Color {
