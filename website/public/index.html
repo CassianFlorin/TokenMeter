@@ -1155,6 +1155,14 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
+      align-items: start;
+    }
+
+    .faq-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
     }
 
     details.faq-item {
@@ -1300,7 +1308,7 @@
       <div class="container">
         <a class="eyebrow" id="eyebrowBadge" href="https://github.com/CassianFlorin/TokenMeter/releases/latest" target="_blank" rel="noopener">
           <span class="dot"></span>
-          <span id="eyebrowVersion" style="color:#ffffff;font-weight:700">v1.0.0</span>
+          <span id="eyebrowVersion" style="color:#ffffff;font-weight:700">v1.0.2</span>
           <span style="opacity:0.45">·</span>
           <span data-i18n="eyebrow">MIT 开源 · macOS 14+ 原生 SwiftUI · 100% 本地只读</span>
         </a>
@@ -1723,35 +1731,39 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         </div>
 
         <div class="faq-list">
-          <details class="faq-item" open>
-            <summary data-i18n="q1">为什么别的工具扫不到我在 Orca 里的 Antigravity 用量？</summary>
-            <p data-i18n="a1">Orca 会为每个工作区动态生成独立的 32 位 hash 目录（~/Library/Application Support/orca/agy-sessions/&lt;hash&gt;/conversations/*.db），传统工具只读固定路径 ~/.gemini/antigravity 会漏掉这部分记录。TokenMeter 会自动递归发现原生与所有 Orca 工作区并分别统计。</p>
-          </details>
+          <div class="faq-col">
+            <details class="faq-item" open>
+              <summary data-i18n="q1">为什么别的工具扫不到我在 Orca 里的 Antigravity 用量？</summary>
+              <p data-i18n="a1">Orca 会为每个工作区动态生成独立的 32 位 hash 目录（~/Library/Application Support/orca/agy-sessions/&lt;hash&gt;/conversations/*.db），传统工具只读固定路径 ~/.gemini/antigravity 会漏掉这部分记录。TokenMeter 会自动递归发现原生与所有 Orca 工作区并分别统计。</p>
+            </details>
 
-          <details class="faq-item" open>
-            <summary data-i18n="q2">新模型的折合 API 单价是怎么算出来的？</summary>
-            <p data-i18n="a2">TokenMeter 每 24 小时自动从 OpenRouter（失败自动回退 LiteLLM）同步最新公开模型单价并缓存本地，自动处理 Claude/GPT/Gemini 命名差异与思考档位后缀；也可通过 pricing.json 手动覆盖任意模型单价。</p>
-          </details>
+            <details class="faq-item">
+              <summary data-i18n="q3">TokenMeter 会把我的对话日志或登录凭证上传到服务器吗？</summary>
+              <p data-i18n="a3">不会。所有 SQLite 数据库、JSONL 日志与本机套餐字段均 100% 本地只读解析，绝不离开你的 Mac。唯一的外网请求是每 24 小时向公开价目接口拉取单价表，以及可选的 Sparkle 版本检查，无任何遥测或后端服务。</p>
+            </details>
 
-          <details class="faq-item">
-            <summary data-i18n="q3">TokenMeter 会把我的对话日志或登录凭证上传到服务器吗？</summary>
-            <p data-i18n="a3">不会。所有 SQLite 数据库、JSONL 日志与本机套餐字段均 100% 本地只读解析，绝不离开你的 Mac。唯一的外网请求是每 24 小时向公开价目接口拉取单价表，以及可选的 Sparkle 版本检查，无任何遥测或后端服务。</p>
-          </details>
+            <details class="faq-item">
+              <summary data-i18n="q5">外接显示器没有刘海能用吗？</summary>
+              <p data-i18n="a5">可以。除了无缝吸附在 MacBook 内置物理刘海，TokenMeter 还支持外接屏顶部居中悬浮胶囊模式，以及「跟随鼠标屏幕」自动切换显示。</p>
+            </details>
+          </div>
 
-          <details class="faq-item">
-            <summary data-i18n="q4">下载安装需要命令行解除隔离吗？后续怎么更新？</summary>
-            <p data-i18n="a4">不需要。正式版 .dmg 均通过 Apple Developer ID 签名与 Apple 官方公证装订，拖入「应用程序」即可直接打开，无需 xattr 命令。应用内置 Sparkle 2（EdDSA + Apple 双重校验），菜单栏或设置页点「检查更新」即可原位升级。</p>
-          </details>
+          <div class="faq-col">
+            <details class="faq-item" open>
+              <summary data-i18n="q2">新模型的折合 API 单价是怎么算出来的？</summary>
+              <p data-i18n="a2">TokenMeter 每 24 小时自动从 OpenRouter（失败自动回退 LiteLLM）同步最新公开模型单价并缓存本地，自动处理 Claude/GPT/Gemini 命名差异与思考档位后缀；也可通过 pricing.json 手动覆盖任意模型单价。</p>
+            </details>
 
-          <details class="faq-item">
-            <summary data-i18n="q5">外接显示器没有刘海能用吗？</summary>
-            <p data-i18n="a5">可以。除了无缝吸附在 MacBook 内置物理刘海，TokenMeter 还支持外接屏顶部居中悬浮胶囊模式，以及「跟随鼠标屏幕」自动切换显示。</p>
-          </details>
+            <details class="faq-item">
+              <summary data-i18n="q4">下载安装需要命令行解除隔离吗？后续怎么更新？</summary>
+              <p data-i18n="a4">不需要。正式版 .dmg 均通过 Apple Developer ID 签名与 Apple 官方公证装订，拖入「应用程序」即可直接打开，无需 xattr 命令。应用内置 Sparkle 2（EdDSA + Apple 双重校验），菜单栏或设置页点「检查更新」即可原位升级。</p>
+            </details>
 
-          <details class="faq-item">
-            <summary data-i18n="q6">本地日志有好几个 GB，扫描会不会卡顿？</summary>
-            <p data-i18n="a6">不会。TokenMeter 采用 mmap 内存映射 + C 级字节扫描 + 持久化文件指纹缓存，4GB 原始日志热刷新仅需约 0.6 秒；5 个时间区间在后台预计算，切换 Tab 为 0ms 瞬切。</p>
-          </details>
+            <details class="faq-item">
+              <summary data-i18n="q6">本地日志有好几个 GB，扫描会不会卡顿？</summary>
+              <p data-i18n="a6">不会。TokenMeter 采用 mmap 内存映射 + C 级字节扫描 + 持久化文件指纹缓存，4GB 原始日志热刷新仅需约 0.6 秒；5 个时间区间在后台预计算，切换 Tab 为 0ms 瞬切。</p>
+            </details>
+          </div>
         </div>
       </div>
     </section>
