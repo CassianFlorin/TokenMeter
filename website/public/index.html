@@ -893,10 +893,23 @@
       display: grid;
       place-items: center;
       margin-bottom: 16px;
-      font-size: 17px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
+
+    .feature-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .fi-blue { color: #60a5fa; border-color: rgba(59, 130, 246, 0.28); background: linear-gradient(145deg, rgba(59, 130, 246, 0.16), rgba(59, 130, 246, 0.04)); }
+    .fi-cyan { color: #22d3ee; border-color: rgba(34, 211, 238, 0.28); background: linear-gradient(145deg, rgba(34, 211, 238, 0.16), rgba(34, 211, 238, 0.04)); }
+    .fi-green { color: #4ade80; border-color: rgba(74, 222, 128, 0.28); background: linear-gradient(145deg, rgba(34, 197, 94, 0.16), rgba(34, 197, 94, 0.04)); }
+    .fi-indigo { color: #a5b4fc; border-color: rgba(129, 140, 248, 0.30); background: linear-gradient(145deg, rgba(129, 140, 248, 0.18), rgba(129, 140, 248, 0.04)); }
+    .fi-amber { color: #fbbf24; border-color: rgba(251, 191, 36, 0.28); background: linear-gradient(145deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.04)); }
+    .fi-emerald { color: #34d399; border-color: rgba(52, 211, 153, 0.28); background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(16, 185, 129, 0.04)); }
 
     .bento .card h3 {
       font-size: 16px;
@@ -1293,37 +1306,72 @@
 
         <div class="bento">
           <div class="card">
-            <div class="feature-icon">🏝️</div>
+            <div class="feature-icon fi-blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="4" width="19" height="14" rx="3"/>
+                <path d="M8.5 4v2.2a1.5 1.5 0 0 0 1.5 1.5h4a1.5 1.5 0 0 0 1.5-1.5V4"/>
+                <path d="M7 20h10"/>
+              </svg>
+            </div>
             <h3 data-i18n="f1_t">三段式原生灵动岛</h3>
             <p data-i18n="f1_d">自动读取物理刘海像素尺寸居中贴合，支持常驻双翼、隐身刘海、悬停预览、点击展开与透明区域鼠标穿透，外接屏自动切换为顶部悬浮胶囊。</p>
           </div>
 
           <div class="card">
-            <div class="feature-icon">🔍</div>
+            <div class="feature-icon fi-cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 3 21 7.5 12 12 3 7.5 12 3"/>
+                <polyline points="3 12 12 16.5 21 12"/>
+                <polyline points="3 16.5 12 21 21 16.5"/>
+              </svg>
+            </div>
             <h3 data-i18n="f2_t">Antigravity 原生 + Orca 拆解</h3>
             <p data-i18n="f2_d">内置 WAL-safe 只读 SQLite 与 Protobuf 解析器，新开任何 Orca 工作区都会自动纳入，并清楚区分 Orca 与原生各烧了多少。</p>
           </div>
 
           <div class="card">
-            <div class="feature-icon">🔄</div>
+            <div class="feature-icon fi-green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+            </div>
             <h3 data-i18n="f3_t">官方价目表自动同步</h3>
             <p data-i18n="f3_d">每 24 小时后台自动从 OpenRouter（回退 LiteLLM）拉取最新公开 API 单价并本地缓存，也支持在 pricing.json 里按需覆写。</p>
           </div>
 
           <div class="card">
-            <div class="feature-icon">🪪</div>
+            <div class="feature-icon fi-indigo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+                <path d="M2.5 10h19"/>
+                <path d="M7 15h4"/>
+                <circle cx="16.5" cy="15" r="1.2" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
             <h3 data-i18n="f4_t">本机套餐自动识别</h3>
             <p data-i18n="f4_d">离线只读解析 Codex 与 Claude Code 本地登录凭证（如 Pro Lite / Pro / Max），自动换算月订阅成本与实时回本倍数。</p>
           </div>
 
           <div class="card">
-            <div class="feature-icon">⚡</div>
+            <div class="feature-icon fi-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </div>
             <h3 data-i18n="f5_t">mmap 极速扫描引擎</h3>
             <p data-i18n="f5_d">C 级字节流解析搭配持久化文件指纹缓存，4GB+ 原始会话日志热刷新仅需约 0.6 秒；切 Tab 采用后台预计算，0ms 瞬切不卡顿。</p>
           </div>
 
           <div class="card">
-            <div class="feature-icon">🔒</div>
+            <div class="feature-icon fi-emerald" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7 3v5c0 5-3.2 8.7-7 10-3.8-1.3-7-5-7-10V6l7-3z"/>
+                <polyline points="9.2 12.2 11.2 14.2 15.2 10"/>
+              </svg>
+            </div>
             <h3 data-i18n="f6_t">100% 本地只读 &amp; CLI 账单</h3>
             <p data-i18n="f6_d">日志与凭证绝不离开本机，MIT 协议全量开源可审计。同时支持在终端运行 TokenMeter --audit 一键打印全量文本账单。</p>
           </div>
