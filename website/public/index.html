@@ -3,12 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TokenMeter — 你的全模型 AI 订阅账单，住在 Mac 刘海里</title>
-  <meta name="description" content="开源 macOS 原生刘海灵动岛工具：纯本地只读扫描 Antigravity（含 Orca 动态工作区）、Codex 与 Claude Code 用量，自动同步 OpenRouter 官方单价，自动识别套餐档位并计算订阅回本倍数。" />
-  <meta property="og:title" content="TokenMeter — AI API Bill & Subscription ROI in Your MacBook Notch" />
-  <meta property="og:description" content="Open-source native macOS Dynamic Island for Antigravity (Native + Orca), Codex, and Claude Code. Auto-synced official pricing, local plan detection, 0.6s warm scan." />
+  <title>TokenMeter — macOS 刘海灵动岛 AI 用量与折合 API 账单 (Antigravity / Codex / Claude Code)</title>
+  <meta name="description" content="TokenMeter 是 MIT 开源的原生 macOS 刘海灵动岛工具：100% 本地只读扫描 Antigravity（含 Orca 动态工作区）、OpenAI Codex 与 Claude Code 消耗，24 小时自动同步 OpenRouter 官方单价与本机订阅套餐，实时计算折合 API 费用与回本倍数。" />
+  <meta name="keywords" content="TokenMeter, macOS Dynamic Island, MacBook notch, Antigravity usage, Orca Antigravity token tracker, Codex usage monitor, Claude Code API cost, AI subscription ROI, OpenRouter pricing, ccusage alternative, CodexBar alternative, CodexIsland alternative" />
+  <meta name="author" content="Cassian Florin" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#050608" />
+  <link rel="canonical" href="https://tokenmeter.cassianflorin.com/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://tokenmeter.cassianflorin.com/" />
+  <link rel="alternate" hreflang="en" href="https://tokenmeter.cassianflorin.com/" />
+  <link rel="alternate" hreflang="x-default" href="https://tokenmeter.cassianflorin.com/" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
+  <meta property="og:site_name" content="TokenMeter" />
+  <meta property="og:url" content="https://tokenmeter.cassianflorin.com/" />
+  <meta property="og:title" content="TokenMeter — AI API Bill &amp; Subscription ROI in Your MacBook Notch" />
+  <meta property="og:description" content="Open-source native macOS Dynamic Island for Antigravity (Native + Orca), Codex, and Claude Code. Auto-synced OpenRouter pricing, local plan detection, Apple notarized DMG, 0.6s warm scan." />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://tokenmeter.cassianflorin.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="TokenMeter macOS Dynamic Island AI token usage and API cost tracker" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TokenMeter — AI API Bill &amp; Subscription ROI in Your MacBook Notch" />
+  <meta name="twitter:description" content="Track Antigravity (Native + Orca), OpenAI Codex &amp; Claude Code token spend locally in your MacBook notch. Auto-synced OpenRouter pricing, MIT licensed." />
+  <meta name="twitter:image" content="https://tokenmeter.cassianflorin.com/og-image.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://tokenmeter.cassianflorin.com/#website",
+        "url": "https://tokenmeter.cassianflorin.com/",
+        "name": "TokenMeter",
+        "description": "Native macOS Dynamic Island app for tracking local AI token usage, API equivalent spend, and subscription ROI across Antigravity (Native + Orca), OpenAI Codex, and Claude Code.",
+        "inLanguage": ["zh-CN", "en"]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://tokenmeter.cassianflorin.com/#author",
+        "name": "Cassian Florin",
+        "url": "https://www.cassianflorin.com",
+        "sameAs": [
+          "https://github.com/CassianFlorin",
+          "https://www.cassianflorin.com"
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://tokenmeter.cassianflorin.com/#software",
+        "name": "TokenMeter",
+        "alternateName": ["TokenMeter for macOS", "TokenMeter Dynamic Island"],
+        "description": "Open-source native SwiftUI macOS Dynamic Island utility that scans local Antigravity (Native + Orca dynamic workspaces), OpenAI Codex, and Claude Code logs read-only, auto-syncs official OpenRouter/LiteLLM pricing, and calculates real API equivalent cost and subscription ROI.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS 14.0 or later (Apple Silicon)",
+        "softwareVersion": "1.0.0",
+        "url": "https://tokenmeter.cassianflorin.com/",
+        "downloadUrl": "https://tokenmeter.cassianflorin.com/download",
+        "installUrl": "https://tokenmeter.cassianflorin.com/download",
+        "softwareHelp": "https://tokenmeter.cassianflorin.com/llms.txt",
+        "codeRepository": "https://github.com/CassianFlorin/TokenMeter",
+        "license": "https://opensource.org/licenses/MIT",
+        "screenshot": "https://tokenmeter.cassianflorin.com/og-image.png",
+        "isAccessibleForFree": true,
+        "author": { "@id": "https://tokenmeter.cassianflorin.com/#author" },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "3-state native MacBook notch Dynamic Island and external monitor floating pill",
+          "Automatic discovery of Antigravity Native and Orca dynamic workspace SQLite databases",
+          "Claude Code JSONL scanning with (message.id, requestId) stream deduplication",
+          "OpenAI Codex session log scanning with cached token deduction",
+          "24-hour automatic OpenRouter and LiteLLM official API pricing sync",
+          "Automatic local subscription tier detection from Codex and Claude credentials",
+          "Apple Developer ID signed and notarized DMG with Sparkle 2 built-in auto-updates",
+          "CLI --audit mode for instant terminal usage ledgers"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://tokenmeter.cassianflorin.com/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why do other macOS monitors miss Antigravity usage inside Orca?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Orca stores each workspace's Antigravity SQLite databases inside dynamically generated 32-character hash folders under ~/Library/Application Support/orca/agy-sessions/<hash>/conversations/*.db. Conventional tools only scan fixed ~/.gemini/antigravity paths and miss Orca usage. TokenMeter automatically discovers both native and Orca workspaces and splits them side-by-side."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does TokenMeter get accurate API prices for new models?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "TokenMeter automatically syncs public model pricing every 24 hours from OpenRouter (with LiteLLM as fallback), caches it locally for offline use, and normalizes model aliases and effort suffixes automatically. Users can also override any model rate in pricing.json."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does TokenMeter upload my conversation logs or credentials?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. TokenMeter reads all SQLite databases, JSONL logs, and local plan metadata strictly read-only on your Mac. Your prompts, tokens, and credentials never leave your device. The only outbound network request is a read-only GET to public model pricing lists once every 24 hours and optional Sparkle update checks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is TokenMeter signed and notarized by Apple, and how do updates work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Every official release DMG is signed with Apple Developer ID, notarized by Apple, and stapled so macOS opens it directly without Gatekeeper warnings or xattr commands. Built-in Sparkle 2 updates verify both EdDSA and Apple code signatures before installing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does TokenMeter work on external monitors without a notch?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. In addition to aligning with the MacBook Pro hardware notch, TokenMeter supports an external-display floating Dynamic Island pill centered at the top of the screen as well as follow-mouse screen switching."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is TokenMeter different from CodexIsland, CodexBar, and ccusage?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "TokenMeter uniquely combines native MacBook notch Dynamic Island UX, automatic Antigravity discovery across both Native and Orca dynamic workspaces, unified Codex and Claude Code accounting, 24-hour OpenRouter official pricing sync, local subscription tier auto-detection for ROI calculation, and a 0.6s mmap warm scan engine."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
     :root {
       --bg: #050608;
@@ -983,6 +1115,88 @@
     .t-blue { color: #60a5fa; }
     .t-amber { color: #fbbf24; }
 
+    /* Comparison table & FAQ (AEO / GEO) */
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.015) 100%);
+    }
+
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 620px;
+    }
+
+    table.matrix th, table.matrix td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    table.matrix thead th {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    table.matrix thead th.col-tm { color: #93c5fd; }
+    table.matrix tbody tr:last-child td { border-bottom: none; }
+    table.matrix td.col-tm { font-weight: 700; color: #4ade80; }
+    table.matrix td.muted-cell { color: var(--faint); }
+
+    .faq-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    details.faq-item {
+      min-width: 0;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.038) 0%, rgba(255, 255, 255, 0.016) 100%);
+      padding: 16px 18px;
+      transition: border-color 0.18s ease;
+    }
+
+    details.faq-item[open] { border-color: rgba(59, 130, 246, 0.34); }
+
+    details.faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after {
+      content: "+";
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    details.faq-item[open] summary::after { content: "−"; color: #60a5fa; }
+
+    details.faq-item p {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
     /* Footer */
     footer {
       border-top: 1px solid rgba(255, 255, 255, 0.07);
@@ -1009,7 +1223,7 @@
 
     @media (max-width: 860px) {
       .nav-links { display: none; }
-      .compare-grid, .bento, .install-grid { grid-template-columns: minmax(0, 1fr); }
+      .compare-grid, .bento, .install-grid, .faq-list { grid-template-columns: minmax(0, 1fr); }
       .mac-screen { min-height: 515px; }
       .island[data-state="peeking"] { width: min(448px, calc(100% - 16px)); }
     }
@@ -1066,6 +1280,7 @@
         <a href="#why" data-i18n="nav_why">为什么做它</a>
         <a href="#features" data-i18n="nav_features">核心能力</a>
         <a href="#install" data-i18n="nav_install">安装使用</a>
+        <a href="#faq" data-i18n="nav_faq">常见问题</a>
       </nav>
 
       <div class="nav-actions">
@@ -1426,6 +1641,118 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         </div>
       </div>
     </section>
+
+    <!-- Comparison Matrix (AEO / GEO structured comparison) -->
+    <section class="block" id="compare">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag" data-i18n="cmp_tag">COMPARISON</div>
+          <h2 data-i18n="cmp_title">与其他 macOS AI 用量工具的对比</h2>
+          <p data-i18n="cmp_sub">横向对比 TokenMeter 与 CodexIsland、CodexBar、ccusage 在 Orca 覆盖、定价同步与自动化体验上的差异。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th data-i18n="th_cap">能力维度</th>
+                <th class="col-tm">TokenMeter</th>
+                <th>CodexIsland</th>
+                <th>CodexBar</th>
+                <th>ccusage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="tr_1">MacBook 刘海原生灵动岛</td>
+                <td class="col-tm" data-i18n="td_3state">✓ 三段式原生灵动岛</td>
+                <td>✓</td>
+                <td class="muted-cell" data-i18n="td_menubar">仅菜单栏</td>
+                <td class="muted-cell" data-i18n="td_clionly">仅终端 CLI</td>
+              </tr>
+              <tr>
+                <td data-i18n="tr_2">Antigravity（Orca 动态工作区自动发现）</td>
+                <td class="col-tm" data-i18n="td_both">✓ 原生 + Orca 自动全扫</td>
+                <td class="muted-cell">✕</td>
+                <td class="muted-cell" data-i18n="td_nativeonly">仅原生目录</td>
+                <td class="muted-cell">✕</td>
+              </tr>
+              <tr>
+                <td data-i18n="tr_3">Codex + Claude Code 统一账单</td>
+                <td class="col-tm">✓</td>
+                <td>✓</td>
+                <td>✓</td>
+                <td class="muted-cell" data-i18n="td_claudeonly">仅 Claude</td>
+              </tr>
+              <tr>
+                <td data-i18n="tr_4">OpenRouter / LiteLLM 官方价 24h 自动同步</td>
+                <td class="col-tm" data-i18n="td_yes_auto">✓ 自动同步 + 可覆写</td>
+                <td class="muted-cell" data-i18n="td_builtin">内置价表</td>
+                <td class="muted-cell" data-i18n="td_builtin">内置 + 手写</td>
+                <td>✓ LiteLLM</td>
+              </tr>
+              <tr>
+                <td data-i18n="tr_5">本机套餐自动识别 + 订阅回本倍数</td>
+                <td class="col-tm" data-i18n="td_auto_roi">✓ 自动识别算回本</td>
+                <td class="muted-cell">✕</td>
+                <td class="muted-cell">✕</td>
+                <td class="muted-cell">✕</td>
+              </tr>
+              <tr>
+                <td data-i18n="tr_6">Apple 公证 DMG + Sparkle 2 内置更新</td>
+                <td class="col-tm" data-i18n="td_signed">✓ 开箱即用 + 一键升级</td>
+                <td>✓</td>
+                <td>✓</td>
+                <td class="muted-cell">npm</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ (AEO visible answers matching FAQPage JSON-LD) -->
+    <section class="block" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-tag">FAQ</div>
+          <h2 data-i18n="faq_title">常见问题解答</h2>
+          <p data-i18n="faq_sub">关于 Orca 日志扫描、官方单价来源、数据隐私与系统兼容性的直接回答。</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary data-i18n="q1">为什么别的工具扫不到我在 Orca 里的 Antigravity 用量？</summary>
+            <p data-i18n="a1">Orca 会为每个工作区动态生成独立的 32 位 hash 目录（~/Library/Application Support/orca/agy-sessions/&lt;hash&gt;/conversations/*.db），传统工具只读固定路径 ~/.gemini/antigravity 会漏掉这部分记录。TokenMeter 会自动递归发现原生与所有 Orca 工作区并分别统计。</p>
+          </details>
+
+          <details class="faq-item" open>
+            <summary data-i18n="q2">新模型的折合 API 单价是怎么算出来的？</summary>
+            <p data-i18n="a2">TokenMeter 每 24 小时自动从 OpenRouter（失败自动回退 LiteLLM）同步最新公开模型单价并缓存本地，自动处理 Claude/GPT/Gemini 命名差异与思考档位后缀；也可通过 pricing.json 手动覆盖任意模型单价。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="q3">TokenMeter 会把我的对话日志或登录凭证上传到服务器吗？</summary>
+            <p data-i18n="a3">不会。所有 SQLite 数据库、JSONL 日志与本机套餐字段均 100% 本地只读解析，绝不离开你的 Mac。唯一的外网请求是每 24 小时向公开价目接口拉取单价表，以及可选的 Sparkle 版本检查，无任何遥测或后端服务。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="q4">下载安装需要命令行解除隔离吗？后续怎么更新？</summary>
+            <p data-i18n="a4">不需要。正式版 .dmg 均通过 Apple Developer ID 签名与 Apple 官方公证装订，拖入「应用程序」即可直接打开，无需 xattr 命令。应用内置 Sparkle 2（EdDSA + Apple 双重校验），菜单栏或设置页点「检查更新」即可原位升级。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="q5">外接显示器没有刘海能用吗？</summary>
+            <p data-i18n="a5">可以。除了无缝吸附在 MacBook 内置物理刘海，TokenMeter 还支持外接屏顶部居中悬浮胶囊模式，以及「跟随鼠标屏幕」自动切换显示。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="q6">本地日志有好几个 GB，扫描会不会卡顿？</summary>
+            <p data-i18n="a6">不会。TokenMeter 采用 mmap 内存映射 + C 级字节扫描 + 持久化文件指纹缓存，4GB 原始日志热刷新仅需约 0.6 秒；5 个时间区间在后台预计算，切换 Tab 为 0ms 瞬切。</p>
+          </details>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -1434,7 +1761,8 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
       <div class="footer-links">
         <a href="https://github.com/CassianFlorin/TokenMeter" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/CassianFlorin/TokenMeter/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="https://github.com/CassianFlorin/TokenMeter/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/sitemap.xml">Sitemap</a>
         <a href="https://github.com/CassianFlorin/TokenMeter/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
       </div>
     </div>
@@ -1446,6 +1774,7 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         nav_why: "为什么做它",
         nav_features: "核心能力",
         nav_install: "安装使用",
+        nav_faq: "常见问题",
         nav_download: "下载 App",
         eyebrow: "开源 MIT · macOS 14+ 原生 SwiftUI · 100% 本地只读",
         hero_title: "你的全模型 AI 订阅账单，<br/>住在 Mac 刘海里。",
@@ -1520,12 +1849,47 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         chart_7d: "近 7 天每日折合费用",
         chart_14d: "近 14 天每日折合费用",
         peak_prefix: "峰值 ",
-        native_lbl: "原生"
+        native_lbl: "原生",
+        cmp_tag: "COMPARISON",
+        cmp_title: "与其他 macOS AI 用量工具的对比",
+        cmp_sub: "横向对比 TokenMeter 与 CodexIsland、CodexBar、ccusage 在 Orca 覆盖、定价同步与自动化体验上的差异。",
+        th_cap: "能力维度",
+        tr_1: "MacBook 刘海原生灵动岛",
+        td_3state: "✓ 三段式原生灵动岛",
+        td_menubar: "仅菜单栏",
+        td_clionly: "仅终端 CLI",
+        tr_2: "Antigravity（Orca 动态工作区自动发现）",
+        td_both: "✓ 原生 + Orca 自动全扫",
+        td_nativeonly: "仅原生目录",
+        tr_3: "Codex + Claude Code 统一账单",
+        td_claudeonly: "仅 Claude",
+        tr_4: "OpenRouter / LiteLLM 官方价 24h 自动同步",
+        td_yes_auto: "✓ 自动同步 + 可覆写",
+        td_builtin: "内置价表",
+        tr_5: "本机套餐自动识别 + 订阅回本倍数",
+        td_auto_roi: "✓ 自动识别算回本",
+        tr_6: "Apple 公证 DMG + Sparkle 2 内置更新",
+        td_signed: "✓ 开箱即用 + 一键升级",
+        faq_title: "常见问题解答",
+        faq_sub: "关于 Orca 日志扫描、官方单价来源、数据隐私与系统兼容性的直接回答。",
+        q1: "为什么别的工具扫不到我在 Orca 里的 Antigravity 用量？",
+        a1: "Orca 会为每个工作区动态生成独立的 32 位 hash 目录（~/Library/Application Support/orca/agy-sessions/&lt;hash&gt;/conversations/*.db），传统工具只读固定路径 ~/.gemini/antigravity 会漏掉这部分记录。TokenMeter 会自动递归发现原生与所有 Orca 工作区并分别统计。",
+        q2: "新模型的折合 API 单价是怎么算出来的？",
+        a2: "TokenMeter 每 24 小时自动从 OpenRouter（失败自动回退 LiteLLM）同步最新公开模型单价并缓存本地，自动处理 Claude/GPT/Gemini 命名差异与思考档位后缀；也可通过 pricing.json 手动覆盖任意模型单价。",
+        q3: "TokenMeter 会把我的对话日志或登录凭证上传到服务器吗？",
+        a3: "不会。所有 SQLite 数据库、JSONL 日志与本机套餐字段均 100% 本地只读解析，绝不离开你的 Mac。唯一的外网请求是每 24 小时向公开价目接口拉取单价表，以及可选的 Sparkle 版本检查，无任何遥测或后端服务。",
+        q4: "下载安装需要命令行解除隔离吗？后续怎么更新？",
+        a4: "不需要。正式版 .dmg 均通过 Apple Developer ID 签名与 Apple 官方公证装订，拖入「应用程序」即可直接打开，无需 xattr 命令。应用内置 Sparkle 2（EdDSA + Apple 双重校验），菜单栏或设置页点「检查更新」即可原位升级。",
+        q5: "外接显示器没有刘海能用吗？",
+        a5: "可以。除了无缝吸附在 MacBook 内置物理刘海，TokenMeter 还支持外接屏顶部居中悬浮胶囊模式，以及「跟随鼠标屏幕」自动切换显示。",
+        q6: "本地日志有好几个 GB，扫描会不会卡顿？",
+        a6: "不会。TokenMeter 采用 mmap 内存映射 + C 级字节扫描 + 持久化文件指纹缓存，4GB 原始日志热刷新仅需约 0.6 秒；5 个时间区间在后台预计算，切换 Tab 为 0ms 瞬切。"
       },
       en: {
         nav_why: "Why TokenMeter",
         nav_features: "Features",
         nav_install: "Install",
+        nav_faq: "FAQ",
         nav_download: "Download",
         eyebrow: "MIT Open Source · Native macOS 14+ SwiftUI · 100% Local Read-Only",
         hero_title: "Your local AI API bill,<br/>living in the MacBook notch.",
@@ -1600,7 +1964,41 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         chart_7d: "Last 7 Days Daily Spend",
         chart_14d: "Last 14 Days Daily Spend",
         peak_prefix: "Peak ",
-        native_lbl: "Native"
+        native_lbl: "Native",
+        cmp_tag: "COMPARISON",
+        cmp_title: "How TokenMeter compares to other macOS AI monitors",
+        cmp_sub: "Side-by-side look at Orca workspace coverage, live official pricing sync, and zero-config automation.",
+        th_cap: "Capability",
+        tr_1: "Native MacBook Notch Dynamic Island",
+        td_3state: "✓ 3-State Native Island",
+        td_menubar: "Menu bar only",
+        td_clionly: "CLI only",
+        tr_2: "Antigravity (Orca Dynamic Workspace Discovery)",
+        td_both: "✓ Native + Orca Auto",
+        td_nativeonly: "Native only",
+        tr_3: "Unified Codex + Claude Code Ledger",
+        td_claudeonly: "Claude only",
+        tr_4: "24h Auto-Synced OpenRouter / LiteLLM Pricing",
+        td_yes_auto: "✓ Auto-Sync + Overrides",
+        td_builtin: "Static table",
+        tr_5: "Local Plan Auto-Detection & Subscription ROI",
+        td_auto_roi: "✓ Auto Plan & ROI",
+        tr_6: "Apple Notarized DMG + Sparkle 2 Auto-Update",
+        td_signed: "✓ Signed & In-App Update",
+        faq_title: "Frequently Asked Questions",
+        faq_sub: "Direct answers on Orca workspace discovery, official pricing sources, privacy, and multi-display support.",
+        q1: "Why do other macOS monitors miss Antigravity usage inside Orca?",
+        a1: "Orca stores each workspace's Antigravity SQLite databases inside dynamically generated 32-character hash folders under ~/Library/Application Support/orca/agy-sessions/&lt;hash&gt;/conversations/*.db. Conventional tools only scan fixed ~/.gemini/antigravity paths. TokenMeter automatically discovers both native and Orca workspaces and splits them side-by-side.",
+        q2: "How does TokenMeter get accurate API prices for new models?",
+        a2: "TokenMeter automatically syncs public model pricing every 24 hours from OpenRouter (with LiteLLM fallback), caches it locally for offline use, and normalizes model aliases and effort suffixes automatically. You can also override any rate in pricing.json.",
+        q3: "Does TokenMeter upload my conversation logs or credentials?",
+        a3: "No. All SQLite databases, JSONL logs, and local plan files are read strictly read-only on your Mac and never leave your device. The only outbound request is a once-per-24h GET for public model price lists plus optional Sparkle update checks.",
+        q4: "Is TokenMeter signed and notarized by Apple? How do updates work?",
+        a4: "Yes. Every official DMG is Apple Developer ID signed, notarized, and stapled so you can drag it into Applications and open directly with zero Gatekeeper warnings or xattr commands. Built-in Sparkle 2 handles in-app upgrades with EdDSA + Apple signature checks.",
+        q5: "Does TokenMeter work on external monitors without a notch?",
+        a5: "Yes. Alongside MacBook Pro hardware notch alignment, TokenMeter supports a top-centered floating Dynamic Island pill on external displays and a follow-mouse display mode.",
+        q6: "Will scanning gigabytes of local logs slow down my Mac?",
+        a6: "No. TokenMeter uses mmap memory-mapped C-level byte scanning with a persistent file-fingerprint cache (~0.6s warm scan on 4GB+ logs) and background precomputation for 0ms tab switching."
       }
     };
 

@@ -66,5 +66,12 @@ jobs:
         run: |
           test -f website/public/index.html
           test -f website/public/favicon.svg
+          test -f website/public/og-image.png
+          test -f website/public/robots.txt
+          test -f website/public/sitemap.xml
+          test -f website/public/llms.txt
+          test -f website/public/llms-full.txt
+          test -f website/src/worker.js
           test -f website/wrangler.jsonc
           python3 -c 'import json; json.load(open("website/wrangler.jsonc")); print("wrangler.jsonc valid")'
+          xmllint --noout website/public/sitemap.xml

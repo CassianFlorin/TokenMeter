@@ -43,9 +43,10 @@
 ## 安装方式
 
 ### 方式一：下载官方签名安装包（推荐）
-1. 前往 [GitHub Releases](https://github.com/CassianFlorin/TokenMeter/releases/latest) 下载最新的 `TokenMeter-*.dmg`。
+1. **一键直链下载**：[点击直接下载最新版 TokenMeter.dmg](https://tokenmeter.cassianflorin.com/download)（无需跳转 GitHub；也可前往 [GitHub Releases](https://github.com/CassianFlorin/TokenMeter/releases/latest)）。
 2. 双击打开 DMG，将 `TokenMeter.app` 拖入「应用程序」。
 3. 直接双击运行——已通过 **Apple Developer ID 签名与 Apple 官方公证**，无需右键放行或任何 `xattr` 命令。
+4. 后续版本内置 **Sparkle 2** 自动更新，在菜单栏或设置页点击「检查更新」即可一键升级重启。
 
 ### 方式二：源码编译
 需要 macOS 14+ 与 Swift 5.10+（Xcode Command Line Tools）：
@@ -66,6 +67,26 @@ open dist/TokenMeter.app
 
 - **100% 本地只读解析**：所有对话日志、Token 数据、登录凭证均只在本机内存中处理，绝不上传任何服务器。
 - **极简网络请求**：仅每 24 小时向公开价目接口（`openrouter.ai/api/v1/models`，回退 `LiteLLM`）发起一次只读 GET 请求获取公开单价表，无统计埋点、无遥测。
+
+## 横向对比
+
+| 能力维度 | TokenMeter | CodexIsland | CodexBar | ccusage |
+| :--- | :---: | :---: | :---: | :---: |
+| MacBook 刘海原生灵动岛 | **三段式原生灵动岛** | ✓ | 仅菜单栏 | 仅终端 CLI |
+| Antigravity 原生目录 | **✓** | 部分 | ✓ | ✕ |
+| Antigravity（Orca 动态工作区） | **✓ 自动全扫** | ✕ | ✕ | ✕ |
+| OpenAI Codex + Claude Code | **✓** | ✓ | ✓ | 仅 Claude |
+| OpenRouter / LiteLLM 官方价自动同步 | **✓ 24h 自动** | 内置 | 内置 / 手写 | LiteLLM |
+| 本机套餐自动识别 + 回本倍数 | **✓** | ✕ | ✕ | ✕ |
+| Apple 公证 DMG + Sparkle 2 内置更新 | **✓** | ✓ | ✓ | npm |
+
+## 常见问题
+
+- **为什么其他工具扫不到 Orca 里的 Antigravity 用量？**
+  Orca 会为每个工作区动态创建 32 位 hash 目录（`~/Library/Application Support/orca/agy-sessions/<hash>/conversations/*.db`），常规工具只扫固定路径。TokenMeter 会自动递归发现原生与全部 Orca 工作区并分别统计。
+- **外接屏没有刘海能用吗？**
+  可以，支持内置刘海屏优先、外接屏顶部居中悬浮胶囊与跟随鼠标屏幕切换。
+- **AI 检索 / 机器可读文档**：[`llms.txt`](https://tokenmeter.cassianflorin.com/llms.txt) · [`llms-full.txt`](https://tokenmeter.cassianflorin.com/llms-full.txt)
 
 ## 开源协议
 

@@ -43,9 +43,10 @@ If you pay for AI coding subscriptions (**Antigravity**, **OpenAI Codex**, **Cla
 ## Installation
 
 ### Option 1: Download Prebuilt App (Signed & Notarized)
-1. Download the latest `TokenMeter-*.dmg` from [GitHub Releases](https://github.com/CassianFlorin/TokenMeter/releases/latest).
+1. **Direct 1-click download**: [TokenMeter.dmg (latest)](https://tokenmeter.cassianflorin.com/download) — or grab it from [GitHub Releases](https://github.com/CassianFlorin/TokenMeter/releases/latest).
 2. Open the DMG and drag `TokenMeter.app` into **Applications**.
 3. Launch directly — signed with **Apple Developer ID** and **Notarized by Apple** (no Gatekeeper warning, no `xattr` workaround needed).
+4. Future releases update in place via built-in **Sparkle 2** (`Check for Updates...` in Menu Bar or Settings).
 
 ### Option 2: Build from Source
 Requires macOS 14+ and Swift 5.10+ (Xcode Command Line Tools):
@@ -90,6 +91,28 @@ TokenMeter/
 ├── scripts/build_app.sh             # Release .app & .zip packager
 └── website/                         # Landing page deployed on Cloudflare Workers
 ```
+
+## Comparison
+
+| Capability | TokenMeter | CodexIsland | CodexBar | ccusage |
+| :--- | :---: | :---: | :---: | :---: |
+| Native MacBook Notch Dynamic Island | **3-state native** | Yes | Menu bar | CLI only |
+| Antigravity Native (`~/.gemini/antigravity`) | **Yes** | Partial | Yes | No |
+| Antigravity in Orca (`orca/agy-sessions/*`) | **Auto-discovered** | No | No | No |
+| OpenAI Codex + Claude Code | **Yes** | Yes | Yes | Claude only |
+| 24h Auto-Synced OpenRouter / LiteLLM Pricing | **Yes** | Built-in | Built-in / custom | LiteLLM |
+| Auto-Detected Local Plan Tiers & ROI | **Yes** | No | No | No |
+| Apple Notarized DMG + Sparkle 2 Auto-Update | **Yes** | Yes | Yes | npm |
+
+## FAQ
+
+- **Why do other tools miss Antigravity usage inside Orca?**
+  Orca stores each workspace's Antigravity SQLite databases in dynamic 32-character hash folders (`~/Library/Application Support/orca/agy-sessions/<hash>/conversations/*.db`). TokenMeter recursively discovers both native and Orca workspaces and splits them side-by-side.
+- **How does TokenMeter price new models?**
+  It syncs public pricing from OpenRouter (LiteLLM fallback) every 24 hours, caches locally for offline use, and supports manual overrides in `~/Library/Application Support/TokenMeter/pricing.json`.
+- **Does it work on external displays without a notch?**
+  Yes — choose between MacBook notch priority, an external-monitor floating pill, or follow-mouse display switching.
+- **LLM / AI Search Reference**: See [`llms.txt`](https://tokenmeter.cassianflorin.com/llms.txt) and [`llms-full.txt`](https://tokenmeter.cassianflorin.com/llms-full.txt).
 
 ## License
 

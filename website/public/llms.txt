@@ -1,0 +1,42 @@
+# TokenMeter
+
+> Native macOS Dynamic Island app that tracks real local AI token usage, API equivalent spend, and subscription ROI across Antigravity (Native + Orca dynamic workspaces), OpenAI Codex, and Claude Code — 100% local read-only, MIT licensed, Apple Developer ID signed and notarized.
+
+- Website: https://tokenmeter.cassianflorin.com
+- Direct macOS Download (.dmg): https://tokenmeter.cassianflorin.com/download
+- Latest Version API (JSON): https://tokenmeter.cassianflorin.com/api/latest
+- GitHub Repository: https://github.com/CassianFlorin/TokenMeter
+- Full Technical Reference: https://tokenmeter.cassianflorin.com/llms-full.txt
+- License: MIT (Copyright 2026 Cassian Florin)
+- Platform: macOS 14.0+ (Sonoma or later, Apple Silicon), native Swift / SwiftUI
+
+## What Problem Does TokenMeter Solve?
+
+Developers paying for AI coding subscriptions (Antigravity, OpenAI Codex / ChatGPT Plus & Pro, Claude Code Pro & Max) rarely know how much real API value they consume each day or month. Conventional macOS token monitors only scan static paths like `~/.gemini/antigravity` and miss sessions run inside Orca, where Antigravity stores databases inside dynamically generated 32-character workspace hash folders (`~/Library/Application Support/orca/agy-sessions/<hash>/conversations/*.db`).
+
+TokenMeter automatically discovers every native and Orca Antigravity workspace alongside Codex and Claude Code logs, converts token usage to USD using auto-synced official OpenRouter / LiteLLM pricing, auto-detects local subscription tiers, and presents everything inside a 3-state MacBook notch Dynamic Island (or external display floating pill).
+
+## Key Capabilities
+
+- **3-State Native Dynamic Island**: Collapsed ambient wings flanking the MacBook hardware notch, spring Hover Peek summary card, and full OLED bill drawer with 7D (default) / Today / Month / 30D / All tabs, 14-day stacked trend chart, and Orca vs. Native split.
+- **Full Local Read-Only Log Coverage**:
+  - Antigravity Native (`~/.gemini/antigravity/conversations/*.db`) & Orca (`~/Library/Application Support/orca/agy-sessions/*/conversations/*.db`) via WAL-safe read-only SQLite + Protobuf parsing.
+  - Claude Code (`~/.claude/projects/**/*.jsonl`) with `(message.id, requestId)` streaming deduplication.
+  - OpenAI Codex (`~/.codex/sessions/**/*.jsonl`) with cached-token deduction and snapshot deduplication.
+  - Live quota progress bars from Orca (`~/Library/Application Support/orca/orca-usage-readings.json`).
+- **Auto-Synced Official Pricing**: Fetches public per-million-token pricing from OpenRouter (`openrouter.ai/api/v1/models`, LiteLLM fallback) every 24 hours, cached locally in `~/Library/Application Support/TokenMeter/synced_pricing.json` with optional `pricing.json` overrides.
+- **Auto-Detected Local Subscriptions**: Locally reads Codex plan tier from `~/.codex/auth.json` (Free, Go, Plus, Pro Lite, Pro, Business) and Claude plan tier from `~/.claude.json` (Pro, Max 5x, Max 20x) to calculate monthly subscription ROI automatically.
+- **High-Speed mmap Engine**: C-level byte scanning with persistent file-fingerprint caching (~0.6s warm scan on 4GB+ logs; 0ms tab switching via background precomputation).
+- **Apple Signed, Notarized & Sparkle 2 Auto-Updates**: Distributed as an Apple Developer ID signed and notarized `.dmg` (no Gatekeeper warnings or `xattr` commands) with EdDSA-signed Sparkle 2 in-app updates.
+- **CLI Ledger Mode**: Run `TokenMeter --audit` in terminal to print a full text usage report.
+
+## Privacy
+
+100% local read-only log analysis. Prompts, logs, token records, and credentials never leave the user's Mac. The only outbound network request is a read-only GET for public model price tables once every 24 hours (plus optional Sparkle update checks against GitHub Releases). Zero telemetry, zero analytics, zero backend server.
+
+## Links
+
+- [README (English)](https://github.com/CassianFlorin/TokenMeter/blob/main/README.md)
+- [README (简体中文)](https://github.com/CassianFlorin/TokenMeter/blob/main/README.zh-CN.md)
+- [Releases](https://github.com/CassianFlorin/TokenMeter/releases)
+- [Sparkle Appcast Feed](https://github.com/CassianFlorin/TokenMeter/releases/latest/download/appcast.xml)

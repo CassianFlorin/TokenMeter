@@ -1,0 +1,87 @@
+# TokenMeter — Complete Technical & FAQ Reference (llms-full.txt)
+
+> Canonical URL: https://tokenmeter.cassianflorin.com
+> Repository: https://github.com/CassianFlorin/TokenMeter
+> Direct Download: https://tokenmeter.cassianflorin.com/download
+> License: MIT License (2026 Cassian Florin)
+> System Requirements: macOS 14.0+ (Sonoma or newer), Apple Silicon, native Swift 5.10 / SwiftUI
+
+## 1. Executive Summary
+
+TokenMeter is an open-source, local-first macOS Dynamic Island application that calculates real-time API equivalent costs and subscription ROI across three major AI coding tools simultaneously:
+1. **Antigravity** (both Native IDE/CLI sessions and dynamically discovered Orca workspaces)
+2. **OpenAI Codex** (CLI & desktop sessions)
+3. **Claude Code** (Anthropic CLI sessions)
+
+Unlike menu-bar quota checkers that only display remaining percentage windows or miss Orca's dynamic workspace folders, TokenMeter combines full local token accounting, live quota windows, 24-hour OpenRouter/LiteLLM official pricing sync, and local subscription tier auto-detection inside a native OLED MacBook notch overlay.
+
+## 2. Exact Local Data Sources (Read-Only)
+
+| Tool | Local Path(s) Scanned | Parsing Method | Deduplication / Accuracy |
+| :--- | :--- | :--- | :--- |
+| Antigravity (Native) | `~/.gemini/antigravity/conversations/*.db` | WAL-safe read-only SQLite + Protobuf (`gen_metadata`) | Handles missing `-shm` WAL files safely without locking active sessions |
+| Antigravity (Orca) | `~/Library/Application Support/orca/agy-sessions/*/conversations/*.db` | Auto-discovers every 32-char workspace hash folder | Separately reports Orca vs. Native spend and request counts |
+| Claude Code | `~/.claude/projects/**/*.jsonl` | `mmap` + C byte scanner | Deduplicates streaming chunks by `(message.id, requestId)` |
+| OpenAI Codex | `~/.codex/sessions/**/*.jsonl` | `mmap` + C byte scanner | Deducts `cached_input_tokens` and deduplicates repeated snapshots |
+| Live Quotas | `~/Library/Application Support/orca/orca-usage-readings.json` | JSON reader | Shows 5-hour & weekly progress bars with reset countdowns |
+| Codex Plan Tier | `~/.codex/auth.json` | Local JWT payload read (no network) | Detects Free ($0), Go ($8), Plus ($20), Pro Lite ($100), Pro ($200), Business ($30) |
+| Claude Plan Tier | `~/.claude.json` | Local `oauthAccount` JSON read | Detects Free ($0), Pro ($20), Max 5x ($100), Max 20x ($200), Team ($30) |
+
+## 3. Pricing Resolution Order
+
+1. **User manual overrides**: `~/Library/Application Support/TokenMeter/pricing.json` (empty `{}` by default; optional user overrides).
+2. **Auto-synced official pricing cache**: `~/Library/Application Support/TokenMeter/synced_pricing.json`, refreshed automatically every 24 hours from OpenRouter (`https://openrouter.ai/api/v1/models`) with LiteLLM (`model_prices_and_context_window.json`) as automatic fallback. Canonical model normalization bridges naming variations such as `claude-opus-5-5` ↔ `anthropic/claude-opus-5.5`, strips effort suffixes (`-high`, `-xhigh`, `-medium`, `-low`), and strips date stamps.
+3. **Offline built-in fallback**: Conservative built-in rates used only when completely offline with no cache or for unannounced models.
+
+## 4. Comparison With Similar Tools
+
+| Feature | TokenMeter | CodexIsland | CodexBar | ccusage |
+| :--- | :---: | :---: | :---: | :---: |
+| Native MacBook Notch Dynamic Island | Yes (3-state) | Yes | Menu bar only | CLI only |
+| Antigravity Native (`~/.gemini/antigravity`) | Yes | Partial | Yes | No |
+| Antigravity inside Orca (`orca/agy-sessions/*`) | Yes (auto-discovery) | No | No | No |
+| Claude Code + OpenAI Codex | Yes | Yes | Yes | Claude only |
+| Auto-synced OpenRouter / LiteLLM Official Pricing | Yes (24h auto) | Built-in | Built-in / custom | LiteLLM |
+| Auto-detected Local Subscription Tiers & ROI | Yes | No | No | No |
+| Apple Developer ID Signed & Notarized DMG | Yes | Yes | Yes | N/A |
+| Sparkle 2 Built-in Auto-Update | Yes | Yes | Yes | npm |
+| MIT Open Source | Yes | Yes | Yes | Yes |
+
+## 5. Installation & Usage
+
+### Direct Install (Recommended)
+1. Download the Apple-signed and notarized installer directly from https://tokenmeter.cassianflorin.com/download (or from https://github.com/CassianFlorin/TokenMeter/releases/latest).
+2. Open `TokenMeter-*.dmg` and drag `TokenMeter.app` into `/Applications`.
+3. Launch directly — no Gatekeeper warning and no `xattr` workaround required.
+4. Future releases update in place via Sparkle 2 (Menu Bar → Check for Updates, or Settings → Software Update).
+
+### Build From Source
+```bash
+git clone https://github.com/CassianFlorin/TokenMeter.git
+cd TokenMeter
+./scripts/build_app.sh
+open dist/TokenMeter.app
+```
+
+### Terminal CLI Audit Mode
+```bash
+/Applications/TokenMeter.app/Contents/MacOS/TokenMeter --audit
+```
+Outputs Today, 7D, Month, 30D, and All-Time API equivalent totals, per-provider breakdown (including Antigravity Orca vs. Native), top models, live quotas, detected subscriptions, and synced pricing source.
+
+## 6. Frequently Asked Questions (FAQ)
+
+**Q: Why do other macOS tools miss my Antigravity usage when I use Orca?**
+A: Orca isolates each workspace under `~/Library/Application Support/orca/agy-sessions/<32-hex-hash>/conversations/*.db`. Tools that only check `~/.gemini/antigravity` miss all Orca sessions. TokenMeter automatically scans both locations and breaks them down side-by-side.
+
+**Q: Does TokenMeter upload my prompts, logs, or API tokens to any server?**
+A: No. All SQLite databases, JSONL logs, and credential files are read locally in read-only mode and never leave your Mac. The only outbound network requests are a once-per-24h GET to public pricing endpoints (OpenRouter / LiteLLM) and optional Sparkle update checks against GitHub Releases.
+
+**Q: Does TokenMeter require manual subscription configuration?**
+A: No for Codex and Claude Code — TokenMeter automatically reads your active plan tier from `~/.codex/auth.json` and `~/.claude.json`. Because Antigravity does not persist its plan tier to plain local files, TokenMeter provides a 1-click preset selector (Free / Pro $20 / Ultra $250 / Custom).
+
+**Q: Does it work on external monitors without a notch?**
+A: Yes. TokenMeter supports three display modes: MacBook notch priority, external monitor floating pill (centered at the top edge), and follow-mouse display.
+
+**Q: How fast is scanning multi-gigabyte local logs?**
+A: TokenMeter uses memory-mapped (`mmap`) C-level byte scanning and a persistent file-fingerprint cache. Cold scans across ~4GB of logs finish in ~3–8 seconds, warm refreshes take ~0.6 seconds, and switching between Today / 7D / Month / 30D / All tabs is 0ms via background precomputation.
