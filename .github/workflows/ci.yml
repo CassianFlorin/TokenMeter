@@ -73,5 +73,4 @@ jobs:
           test -f website/public/llms-full.txt
           test -f website/src/worker.js
           test -f website/wrangler.jsonc
-          python3 -c 'import json; json.load(open("website/wrangler.jsonc")); print("wrangler.jsonc valid")'
-          xmllint --noout website/public/sitemap.xml
+          python3 -c 'import json, xml.etree.ElementTree as ET; json.load(open("website/wrangler.jsonc")); ET.parse("website/public/sitemap.xml"); print("wrangler.jsonc & sitemap.xml valid")'
