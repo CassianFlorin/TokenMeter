@@ -73,7 +73,7 @@ final class NotchWindowController: ObservableObject {
         case .peeking:
             return CGSize(width: 444, height: hasPhysicalNotch ? 156 : 148)
         case .expanded:
-            return CGSize(width: 460, height: showingSettings ? 536 : 584)
+            return CGSize(width: 472, height: showingSettings ? 536 : 584)
         }
     }
 

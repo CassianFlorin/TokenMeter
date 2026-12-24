@@ -345,6 +345,9 @@ struct DynamicIslandRootView: View {
 
                 ScrollView(.vertical, showsIndicators: true) {
                     VStack(spacing: 10) {
+                        if let newVer = updater.availableVersion {
+                            updateBanner(version: newVer)
+                        }
                         heroCard
                         dailyTrendCard
                         providerBreakdownCard
@@ -363,8 +366,8 @@ struct DynamicIslandRootView: View {
     }
 
     private var expandedHeader: some View {
-        HStack(spacing: 8) {
-            // Left of notch
+        HStack(spacing: 0) {
+            // Left of physical notch — strictly single-line so it never wraps or hits the camera housing
             HStack(spacing: 6) {
                 Image(systemName: "gauge.with.dots.needle.67percent")
                     .font(.system(size: 12.5, weight: .semibold))
@@ -372,32 +375,19 @@ struct DynamicIslandRootView: View {
                 Text("TokenMeter")
                     .font(.system(size: 12.5, weight: .bold))
                     .foregroundStyle(.white)
-                if let newVer = updater.availableVersion {
-                    Button {
-                        updater.checkForUpdates()
-                    } label: {
-                        Text("v\(newVer)")
-                            .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Capsule().fill(Color.blue.opacity(0.85)))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .help("发现新版本 v\(newVer)，点击安装更新")
-                }
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
             if controller.hasPhysicalNotch {
-                Spacer().frame(width: 140)
+                Spacer().frame(width: max(188, controller.physicalNotchWidth + 6))
             } else {
-                Spacer()
+                Spacer(minLength: 16)
             }
 
-            // Right of notch: actions with generous 24x24 hit targets
-            HStack(spacing: 4) {
+            // Right of physical notch: actions with generous 24x24 hit targets
+            HStack(spacing: 3) {
                 Button {
                     store.refresh()
                 } label: {
@@ -456,9 +446,44 @@ struct DynamicIslandRootView: View {
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .padding(.horizontal, 22)
-        .padding(.top, controller.hasPhysicalNotch ? 9 : 11)
+        .padding(.horizontal, 20)
+        .padding(.top, controller.hasPhysicalNotch ? 6 : 10)
         .padding(.bottom, 10)
+    }
+
+    private func updateBanner(version: String) -> some View {
+        Button {
+            updater.checkForUpdates()
+        } label: {
+            HStack(spacing: 7) {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.blue)
+                Text("发现新版本 v\(version)")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(.white)
+                Spacer()
+                HStack(spacing: 3) {
+                    Text("立即更新")
+                        .font(.system(size: 10.5, weight: .semibold))
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .bold))
+                }
+                .foregroundStyle(.blue)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color.blue.opacity(0.14))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(Color.blue.opacity(0.32), lineWidth: 0.75)
+                    )
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Expanded Cards (OLED Dark Theme)
