@@ -59,11 +59,6 @@ jobs:
       - name: Check required website files
         run: |
           test -f website/public/index.html
+          test -f website/public/favicon.svg
           test -f website/wrangler.jsonc
-          python3 -c '
-          import json, re
-          raw = open("website/wrangler.jsonc").read()
-          cleaned = re.sub(r"//.*", "", raw)
-          json.loads(cleaned)
-          print("wrangler.jsonc valid JSONC")
-          '
+          python3 -c 'import json; json.load(open("website/wrangler.jsonc")); print("wrangler.jsonc valid")'
