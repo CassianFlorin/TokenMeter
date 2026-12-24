@@ -1298,10 +1298,12 @@
     <!-- Hero -->
     <section class="hero">
       <div class="container">
-        <div class="eyebrow">
+        <a class="eyebrow" id="eyebrowBadge" href="https://github.com/CassianFlorin/TokenMeter/releases/latest" target="_blank" rel="noopener">
           <span class="dot"></span>
-          <span data-i18n="eyebrow">开源 MIT · macOS 14+ 原生 SwiftUI · 100% 本地只读</span>
-        </div>
+          <span id="eyebrowVersion" style="color:#ffffff;font-weight:700">v1.0.0</span>
+          <span style="opacity:0.45">·</span>
+          <span data-i18n="eyebrow">MIT 开源 · macOS 14+ 原生 SwiftUI · 100% 本地只读</span>
+        </a>
 
         <h1 data-i18n="hero_title">你的全模型 AI 订阅账单，<br/>住在 Mac 刘海里。</h1>
 
@@ -1776,7 +1778,7 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         nav_install: "安装使用",
         nav_faq: "常见问题",
         nav_download: "下载 App",
-        eyebrow: "开源 MIT · macOS 14+ 原生 SwiftUI · 100% 本地只读",
+        eyebrow: "MIT 开源 · macOS 14+ 原生 SwiftUI · 100% 本地只读",
         hero_title: "你的全模型 AI 订阅账单，<br/>住在 Mac 刘海里。",
         hero_sub: "同时统计 <strong>Antigravity（含 Orca 动态工作区）</strong>、<strong>Codex</strong> 与 <strong>Claude Code</strong> 的本地真实消耗，自动同步 OpenRouter 官方单价与本机套餐档位，一眼看清你的订阅到底用回多少倍。",
         cta_download: "直接下载 macOS (.dmg)",
@@ -2179,16 +2181,15 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
 
     applyLang(currentLang);
 
-    // Fetch live latest release tag so Hero CTA shows exact version (e.g. v1.0.0)
+    // Fetch live latest release tag so the top eyebrow badge always shows the real version
     fetch("/api/latest")
       .then((r) => (r.ok ? r.json() : null))
       .then((info) => {
         if (!info || !info.tag) return;
-        const ver = info.tag;
-        I18N.zh.cta_download = `直接下载 ${ver} (.dmg)`;
-        I18N.en.cta_download = `Download ${ver} (.dmg)`;
-        const label = document.getElementById("heroDownloadLabel");
-        if (label) label.textContent = I18N[currentLang].cta_download;
+        const verEl = document.getElementById("eyebrowVersion");
+        if (verEl) verEl.textContent = info.tag;
+        const badgeEl = document.getElementById("eyebrowBadge");
+        if (badgeEl && info.releaseUrl) badgeEl.href = info.releaseUrl;
       })
       .catch(() => {});
   </script>
