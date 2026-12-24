@@ -112,6 +112,19 @@ struct SettingsView: View {
                 }
 
                 HStack {
+                    Text("配额显示方式")
+                        .font(.system(size: 12))
+                    Spacer()
+                    Picker("", selection: $store.settings.quotaDisplayMode) {
+                        ForEach(QuotaDisplayMode.allCases) { mode in
+                            Text(mode.displayName).tag(mode)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(width: 145)
+                }
+
+                HStack {
                     Text("自动刷新间隔")
                         .font(.system(size: 12))
                     Spacer()

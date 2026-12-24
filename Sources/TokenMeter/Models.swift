@@ -139,12 +139,50 @@ struct QuotaReading: Identifiable, Sendable {
     let usedPercent: Double
     let sampledAt: Date
     let resetAt: Date?
+    let sourceLabel: String
+
+    var remainingPercent: Double {
+        max(0, min(100, 100.0 - usedPercent))
+    }
+
+    func displayPercent(mode: QuotaDisplayMode) -> Double {
+        mode == .used ? usedPercent : remainingPercent
+    }
+
+    var shortWindowTag: String {
+        if windowLabel.contains("5h") { return "5h" }
+        if windowLabel.contains("周") { return "周" }
+        if windowLabel.contains("月") { return "月" }
+        if windowLabel.contains("日") { return "日" }
+        return windowLabel
+    }
 
     var isExpired: Bool {
         if let resetAt {
             return Date() > resetAt
         }
         return false
+    }
+}
+
+enum QuotaDisplayMode: String, CaseIterable, Identifiable, Codable, Sendable {
+    case used
+    case remaining
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .used: return "已用比例（默认）"
+        case .remaining: return "剩余比例"
+        }
+    }
+
+    var shortLabel: String {
+        switch self {
+        case .used: return "已用"
+        case .remaining: return "剩余"
+        }
     }
 }
 
@@ -239,6 +277,7 @@ struct AppSettings: Codable, Equatable, Sendable {
     var enableDynamicIsland: Bool = true
     var alwaysShowNotchWings: Bool = true
     var islandScreen: IslandScreenPreference = .notchPreferred
+    var quotaDisplayMode: QuotaDisplayMode = .used
 
     init() {}
 
@@ -277,6 +316,7 @@ struct AppSettings: Codable, Equatable, Sendable {
         enableDynamicIsland = try c.decodeIfPresent(Bool.self, forKey: .enableDynamicIsland) ?? true
         alwaysShowNotchWings = try c.decodeIfPresent(Bool.self, forKey: .alwaysShowNotchWings) ?? true
         islandScreen = try c.decodeIfPresent(IslandScreenPreference.self, forKey: .islandScreen) ?? .notchPreferred
+        quotaDisplayMode = try c.decodeIfPresent(QuotaDisplayMode.self, forKey: .quotaDisplayMode) ?? .used
     }
 
     var totalMonthlySubscriptionUSD: Double {

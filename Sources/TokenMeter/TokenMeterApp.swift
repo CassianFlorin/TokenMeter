@@ -57,7 +57,7 @@ struct TokenMeterApp: App {
             }
             print("=== Quotas ===")
             for q in raw.quotas {
-                print("  \(q.providerLabel) \(q.windowLabel): \(Int(q.usedPercent))% (\(UsageFormatter.countdown(until: q.resetAt)))")
+                print("  \(q.providerLabel) \(q.windowLabel): 已用 \(Int(q.usedPercent))% / 剩余 \(Int(q.remainingPercent))% (\(UsageFormatter.countdown(until: q.resetAt))) [\(q.sourceLabel)]")
             }
             print("=== Detected Subscriptions ===")
             for group in ProviderGroup.allCases {

@@ -333,7 +333,7 @@ struct MenuBarView: View {
                             Text("·")
                             Text("缓存 \(UsageFormatter.percent(p.cacheHitRate))")
                             Spacer()
-                            Text(UsageFormatter.percent(ratio))
+                            Text("占总费 \(UsageFormatter.percent(ratio))")
                         }
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
@@ -391,35 +391,62 @@ struct MenuBarView: View {
     // MARK: - Live Quotas (Orca)
 
     private var quotaCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let mode = store.settings.quotaDisplayMode
+
+        return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("实时配额窗口（Orca 采样）")
+                Text("实时配额窗口")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
+                HStack(spacing: 2) {
+                    ForEach(QuotaDisplayMode.allCases) { item in
+                        let selected = mode == item
+                        Button {
+                            store.settings.quotaDisplayMode = item
+                        } label: {
+                            Text(item.shortLabel)
+                                .font(.system(size: 9.5, weight: selected ? .semibold : .medium))
+                                .foregroundStyle(selected ? .primary : .secondary)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(
+                                    Capsule()
+                                        .fill(selected ? Color.primary.opacity(0.12) : Color.clear)
+                                )
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(2)
+                .background(Capsule().fill(Color.primary.opacity(0.05)))
             }
 
             ForEach(store.snapshot.quotas) { q in
+                let displayPct = q.displayPercent(mode: mode)
+                let color = quotaColor(q.usedPercent)
+
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack {
+                    HStack(spacing: 6) {
                         Text("\(q.providerLabel) · \(q.windowLabel)")
                             .font(.system(size: 11, weight: .medium))
                         Spacer()
                         Text(UsageFormatter.countdown(until: q.resetAt))
                             .font(.system(size: 9.5))
                             .foregroundStyle(.secondary)
-                        Text(String(format: "%.0f%%", q.usedPercent))
-                            .font(.system(size: 11, weight: .bold))
+                        Text("\(mode.shortLabel) \(String(format: "%.0f%%", displayPct))")
+                            .font(.system(size: 10.5, weight: .bold))
                             .monospacedDigit()
-                            .foregroundStyle(quotaColor(q.usedPercent))
+                            .foregroundStyle(color)
                     }
 
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color.primary.opacity(0.08))
                             Capsule()
-                                .fill(quotaColor(q.usedPercent))
-                                .frame(width: max(3, geo.size.width * min(1, q.usedPercent / 100.0)))
+                                .fill(color)
+                                .frame(width: max(3, geo.size.width * min(1, displayPct / 100.0)))
                         }
                     }
                     .frame(height: 4.5)
