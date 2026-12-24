@@ -70,12 +70,14 @@ fi
 [[ -n "$IDENTITY" ]] || die "no 'Developer ID Application' identity with a private key found in keychain"
 echo "==> Using signing identity: $IDENTITY"
 
-echo "==> Building $APP v$VERSION ($BUILD_NUM) [release]"
-swift build -c release
+BUILD_ARCH="${BUILD_ARCH:-arm64}"
+echo "==> Building $APP v$VERSION ($BUILD_NUM) [release, arch=$BUILD_ARCH]"
+swift build -c release --arch "$BUILD_ARCH"
 
-BIN_DIR="$(swift build -c release --show-bin-path)"
+BIN_DIR="$(swift build -c release --arch "$BUILD_ARCH" --show-bin-path)"
 BIN_PATH="$BIN_DIR/$APP"
 [[ -f "$BIN_PATH" ]] || die "missing compiled binary at $BIN_PATH"
+echo "==> Binary architecture: $(lipo -info "$BIN_PATH" 2>&1 || file "$BIN_PATH")"
 
 echo "==> Assembling $APP.app bundle + Sparkle.framework"
 mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources" "$APP_DIR/Contents/Frameworks"
