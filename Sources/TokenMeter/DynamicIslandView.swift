@@ -4,6 +4,7 @@ import AppKit
 struct DynamicIslandRootView: View {
     @ObservedObject var store: UsageStore
     @ObservedObject var controller: NotchWindowController
+    @ObservedObject var updater: UpdaterController
     @State private var showAllModels = false
 
     private var islandSize: CGSize { controller.currentIslandSize }
@@ -306,7 +307,7 @@ struct DynamicIslandRootView: View {
 
             if controller.showingSettings {
                 ScrollView(.vertical, showsIndicators: true) {
-                    SettingsView(store: store, controller: controller, onDone: {
+                    SettingsView(store: store, controller: controller, updater: updater, onDone: {
                         controller.showingSettings = false
                     })
                 }
@@ -369,6 +370,21 @@ struct DynamicIslandRootView: View {
                 Text("TokenMeter")
                     .font(.system(size: 12.5, weight: .bold))
                     .foregroundStyle(.white)
+                if let newVer = updater.availableVersion {
+                    Button {
+                        updater.checkForUpdates()
+                    } label: {
+                        Text("v\(newVer)")
+                            .font(.system(size: 9.5, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(Color.blue.opacity(0.85)))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("发现新版本 v\(newVer)，点击安装更新")
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build → Developer ID sign (Hardened Runtime) → Apple Notarize → Staple → DMG + ZIP + SHA256.
+# Build → Embed Sparkle 2 → Developer ID sign (inside-out, Hardened Runtime)
+# → Apple Notarize → Staple → ZIP + EdDSA appcast.xml + DMG + SHA256.
 # Runs identically locally and in GitHub Actions (.github/workflows/release.yml).
 #
 # Usage:
@@ -15,7 +16,8 @@
 #   NOTARY_KEY_ID     App Store Connect API Key ID
 #   NOTARY_ISSUER_ID  App Store Connect Issuer UUID
 #
-# Without notarization env vars (local dev only), artifacts are suffixed "-unnotarized".
+# Required for Sparkle 2 in-app update feed (appcast.xml):
+#   SPARKLE_KEY_PATH  path to exported EdDSA private key (scripts/setup-update-key.sh)
 set -euo pipefail
 
 CHECK_ONLY=0
@@ -28,8 +30,11 @@ VERSION="${1:?usage: scripts/package.sh [--check] <version>}"
 
 die() { echo "error: $*" >&2; exit 1; }
 
+if [[ "$VERSION" == *-* ]]; then
+  die "no pre-release suffixes allowed (got '$VERSION') so Sparkle CFBundleVersion stays monotonic."
+fi
 [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]] \
-  || die "version must be X.Y.Z without a leading v (got '$VERSION')."
+  || die "version must be X.Y.Z without a leading v, Y and Z in 0-99 (got '$VERSION')."
 
 V_MAJ=${BASH_REMATCH[1]}
 V_MIN=${BASH_REMATCH[2]}
@@ -44,8 +49,14 @@ fi
 APP="TokenMeter"
 BUNDLE_ID="${BUNDLE_ID:-com.cassianflorin.tokenmeter}"
 TEAM_ID="${APPLE_TEAM_ID:-HU729D6ML5}"
+REPO_URL="https://github.com/${GITHUB_REPOSITORY:-CassianFlorin/TokenMeter}"
+FEED_URL="${REPO_URL}/releases/latest/download/appcast.xml"
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+
+PUB_KEY_FILE="$ROOT/scripts/sparkle-public-key.txt"
+SPARKLE_PUBLIC_ED_KEY="${SPARKLE_PUBLIC_ED_KEY:-$(tr -d '[:space:]' < "$PUB_KEY_FILE" 2>/dev/null || true)}"
 
 OUT="$ROOT/dist"
 APP_DIR="$OUT/$APP.app"
@@ -54,7 +65,6 @@ mkdir -p "$OUT"
 
 IDENTITY="$(security find-identity -v -p codesigning | grep -o "\"Developer ID Application: [^\"]*($TEAM_ID)\"" | head -1 | tr -d '"' || true)"
 if [[ -z "$IDENTITY" ]]; then
-  # Fallback to any Developer ID Application identity if APPLE_TEAM_ID wasn't overridden
   IDENTITY="$(security find-identity -v -p codesigning | grep -o "\"Developer ID Application: [^\"]*\"" | head -1 | tr -d '"' || true)"
 fi
 [[ -n "$IDENTITY" ]] || die "no 'Developer ID Application' identity with a private key found in keychain"
@@ -63,13 +73,41 @@ echo "==> Using signing identity: $IDENTITY"
 echo "==> Building $APP v$VERSION ($BUILD_NUM) [release]"
 swift build -c release
 
-BIN_PATH="$ROOT/.build/release/$APP"
+BIN_DIR="$(swift build -c release --show-bin-path)"
+BIN_PATH="$BIN_DIR/$APP"
 [[ -f "$BIN_PATH" ]] || die "missing compiled binary at $BIN_PATH"
 
-echo "==> Assembling $APP.app bundle"
-mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
+echo "==> Assembling $APP.app bundle + Sparkle.framework"
+mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources" "$APP_DIR/Contents/Frameworks"
 cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/$APP"
 chmod +x "$APP_DIR/Contents/MacOS/$APP"
+
+SPARKLE_SRC="$BIN_DIR/Sparkle.framework"
+if [[ ! -d "$SPARKLE_SRC" ]]; then
+  SPARKLE_SRC="$ROOT/.build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
+fi
+[[ -d "$SPARKLE_SRC" ]] || die "Sparkle.framework not found in SwiftPM build output"
+ditto "$SPARKLE_SRC" "$APP_DIR/Contents/Frameworks/Sparkle.framework"
+# Non-sandboxed app: remove unused XPC services so fewer nested binaries need signing/notarization
+rm -rf "$APP_DIR/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" \
+       "$APP_DIR/Contents/Frameworks/Sparkle.framework/XPCServices"
+
+SPARKLE_PLIST=""
+if [[ -n "$SPARKLE_PUBLIC_ED_KEY" ]]; then
+  SPARKLE_PLIST=$(cat <<SP
+    <key>SUFeedURL</key>
+    <string>${FEED_URL}</string>
+    <key>SUPublicEDKey</key>
+    <string>${SPARKLE_PUBLIC_ED_KEY}</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SURequireSignedFeed</key>
+    <true/>
+    <key>SUVerifyUpdateBeforeExtraction</key>
+    <true/>
+SP
+)
+fi
 
 cat > "$APP_DIR/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -77,7 +115,7 @@ cat > "$APP_DIR/Contents/Info.plist" <<EOF
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>zh_CN</string>
+    <string>zh-Hans</string>
     <key>CFBundleExecutable</key>
     <string>${APP}</string>
     <key>CFBundleIdentifier</key>
@@ -100,12 +138,20 @@ cat > "$APP_DIR/Contents/Info.plist" <<EOF
     <true/>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2026 Cassian Florin. MIT License.</string>
+${SPARKLE_PLIST}
 </dict>
 </plist>
 EOF
 
-echo "==> Signing $APP.app (Developer ID + Hardened Runtime + Timestamp)"
-codesign --force --deep --options runtime --timestamp --sign "$IDENTITY" "$APP_DIR"
+echo "==> Signing $APP.app inside-out (Developer ID + Hardened Runtime + Timestamp)"
+SIGN_ARGS=(--force --options runtime --timestamp --sign "$IDENTITY")
+SPARKLE_FW="$APP_DIR/Contents/Frameworks/Sparkle.framework"
+codesign "${SIGN_ARGS[@]}" "$SPARKLE_FW/Versions/B/Autoupdate"
+codesign "${SIGN_ARGS[@]}" "$SPARKLE_FW/Versions/B/Updater.app"
+codesign "${SIGN_ARGS[@]}" "$SPARKLE_FW"
+codesign "${SIGN_ARGS[@]}" "$APP_DIR"
 
 echo "==> Verifying signature"
 SIG="$(codesign -d --verbose=2 "$APP_DIR" 2>&1)"
@@ -141,7 +187,51 @@ SUFFIX=""
 [[ "$NOTARIZE" == "1" ]] || SUFFIX="-unnotarized"
 
 echo "==> Creating ZIP archive"
-ditto -c -k --keepParent "$APP_DIR" "$OUT/$APP-$VERSION$SUFFIX.zip"
+ZIP_NAME="$APP-$VERSION$SUFFIX.zip"
+ditto -c -k --keepParent "$APP_DIR" "$OUT/$ZIP_NAME"
+
+if [[ -n "${SPARKLE_KEY_PATH:-}" ]]; then
+  echo "==> Generating & signing Sparkle appcast.xml"
+  [[ -n "$SPARKLE_PUBLIC_ED_KEY" ]] || die "scripts/sparkle-public-key.txt is empty (run scripts/setup-update-key.sh)"
+  "$ROOT/scripts/fetch-sparkle.sh"
+  SIGN_UPDATE="$ROOT/vendor/Sparkle/bin/sign_update"
+  ED_SIG="$("$SIGN_UPDATE" --ed-key-file "$SPARKLE_KEY_PATH" "$OUT/$ZIP_NAME")"
+  [[ "$ED_SIG" == *edSignature=* ]] || die "sign_update failed for $ZIP_NAME"
+
+  PREV_TAG="$(git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true)"
+  CHANGES="$(git log --no-merges --format=%s ${PREV_TAG:+"$PREV_TAG..HEAD"} | head -n 30)"
+
+  VERSION="$VERSION" BUILD_NUM="$BUILD_NUM" ED_SIG="$ED_SIG" CHANGES="$CHANGES" \
+  REPO_URL="$REPO_URL" ZIP_NAME="$ZIP_NAME" python3 - > "$OUT/appcast.xml" <<'PY'
+import os, html
+from email.utils import formatdate
+e = os.environ
+v, repo = e["VERSION"], e["REPO_URL"]
+items = "".join(f"<li>{html.escape(l)}</li>" for l in e["CHANGES"].splitlines() if l.strip())
+notes = f"<h3>TokenMeter {v}</h3><ul>{items}</ul>" \
+        f'<p><a href="{repo}/releases/tag/v{v}">完整更新说明 / Release Notes</a></p>'
+print(f'''<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>TokenMeter</title>
+    <item>
+      <title>TokenMeter {v}</title>
+      <pubDate>{formatdate(usegmt=True)}</pubDate>
+      <sparkle:version>{e["BUILD_NUM"]}</sparkle:version>
+      <sparkle:shortVersionString>{v}</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>{repo}/releases/tag/v{v}</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[{notes}]]></description>
+      <enclosure url="{repo}/releases/download/v{v}/{e["ZIP_NAME"]}" type="application/octet-stream" {e["ED_SIG"]}/>
+    </item>
+  </channel>
+</rss>''')
+PY
+  xmllint --noout "$OUT/appcast.xml"
+  "$SIGN_UPDATE" --ed-key-file "$SPARKLE_KEY_PATH" "$OUT/appcast.xml"
+  "$SIGN_UPDATE" --ed-key-file "$SPARKLE_KEY_PATH" --verify "$OUT/appcast.xml" >/dev/null
+  echo "==> Verified EdDSA signature on appcast.xml"
+fi
 
 echo "==> Creating signed DMG installer"
 STAGE="$OUT/stage"
@@ -170,8 +260,8 @@ if [[ "$NOTARIZE" == "1" ]]; then
   done
 fi
 
-(cd "$OUT" && shasum -a 256 "$APP-$VERSION$SUFFIX.dmg" "$APP-$VERSION$SUFFIX.zip" > "$APP-$VERSION$SUFFIX.sha256")
+(cd "$OUT" && shasum -a 256 "$APP-$VERSION$SUFFIX.dmg" "$ZIP_NAME" > "$APP-$VERSION$SUFFIX.sha256")
 
 echo
 echo "==> Done! Release artifacts in dist/:"
-ls -lh "$OUT/$APP-$VERSION$SUFFIX".*
+ls -lh "$OUT/$APP-$VERSION$SUFFIX".* ${SPARKLE_KEY_PATH:+"$OUT/appcast.xml"}

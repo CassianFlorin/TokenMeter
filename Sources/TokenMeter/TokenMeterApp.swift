@@ -4,12 +4,21 @@ import AppKit
 @MainActor
 final class AppRuntime: ObservableObject {
     let store: UsageStore
+    let updater: UpdaterController
     let island: NotchWindowController
 
     init() {
         let store = UsageStore()
+        let updater = UpdaterController()
         self.store = store
-        self.island = NotchWindowController(store: store)
+        self.updater = updater
+        self.island = NotchWindowController(store: store, updater: updater)
+
+        // One silent background update check shortly after launch
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            updater.probeAtLaunch()
+        }
     }
 }
 
@@ -104,6 +113,13 @@ struct TokenMeterApp: App {
 
             Button("立即刷新本地日志") {
                 runtime.store.refresh()
+            }
+
+            if runtime.updater.isConfigured {
+                Button(runtime.updater.availableVersion.map { "发现新版本 v\($0) · 安装更新..." } ?? "检查更新...") {
+                    runtime.updater.checkForUpdates()
+                }
+                .disabled(!runtime.updater.canCheckForUpdates)
             }
 
             Button("灵动岛设置...") {

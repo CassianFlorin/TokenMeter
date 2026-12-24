@@ -23,6 +23,7 @@ final class NotchWindowController: ObservableObject {
     @Published private(set) var physicalNotchHeight: CGFloat = 32
 
     private let store: UsageStore
+    private let updater: UpdaterController
     private var panel: NotchPanel?
     private var currentScreen: NSScreen?
     private var globalMoveMonitor: Any?
@@ -37,8 +38,9 @@ final class NotchWindowController: ObservableObject {
     let canvasWidth: CGFloat = 490
     let canvasHeight: CGFloat = 620
 
-    init(store: UsageStore) {
+    init(store: UsageStore, updater: UpdaterController) {
         self.store = store
+        self.updater = updater
         setupPanel()
         setupEventMonitors()
         observeSettingsAndScreens()
@@ -150,7 +152,7 @@ final class NotchWindowController: ObservableObject {
         panel.isMovable = false
         panel.ignoresMouseEvents = true
 
-        let rootView = DynamicIslandRootView(store: store, controller: self)
+        let rootView = DynamicIslandRootView(store: store, controller: self, updater: updater)
         let hosting = NSHostingView(rootView: rootView)
         hosting.frame = NSRect(x: 0, y: 0, width: canvasWidth, height: canvasHeight)
         hosting.autoresizingMask = [.width, .height]

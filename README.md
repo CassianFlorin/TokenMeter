@@ -37,6 +37,7 @@ If you pay for AI coding subscriptions (**Antigravity**, **OpenAI Codex**, **Cla
   - **Auto-Synced Official Pricing**: Automatically fetches public model pricing from **OpenRouter** (with **LiteLLM** fallback) every 24 hours and caches locally (`~/Library/Application Support/TokenMeter/synced_pricing.json`). Optional manual overrides via `pricing.json`.
   - **Auto-Detected Subscriptions**: Reads your active plan tier locally from `~/.codex/auth.json` (e.g., `Plus`, `Pro Lite`, `Pro`) and `~/.claude.json` (`Pro`, `Max 5×`, `Max 20×`) — no manual typing required.
 - **Fast `mmap` Engine**: C-level byte scanning with persistent file-fingerprint caching scans gigabytes of local logs in **~0.6s** warm.
+- **Built-in Sparkle 2 Updates**: Signed EdDSA `appcast.xml` + Apple code signature verification for seamless in-app upgrades from the menu bar or Settings.
 - **CLI Audit Mode**: Run `TokenMeter --audit` in any terminal to print a full text ledger of your local usage.
 
 ## Installation

@@ -4,6 +4,7 @@ import AppKit
 struct SettingsView: View {
     @ObservedObject var store: UsageStore
     var controller: NotchWindowController? = nil
+    var updater: UpdaterController? = nil
     let onDone: () -> Void
 
     var body: some View {
@@ -184,6 +185,46 @@ struct SettingsView: View {
             }
             .padding(11)
             .background(cardBg)
+
+            // Software Update (Sparkle 2)
+            if let updater {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("软件更新")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        if let newVer = updater.availableVersion {
+                            Text("可更新至 v\(newVer)")
+                                .font(.system(size: 9.5, weight: .semibold))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 1.5)
+                                .background(Capsule().fill(Color.blue.opacity(0.24)))
+                                .foregroundStyle(.blue)
+                        } else {
+                            Text("当前 v\(updater.currentVersionString)")
+                                .font(.system(size: 9.5))
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        }
+                    }
+
+                    HStack {
+                        Text(updater.isConfigured ? "通过 Sparkle 2 验证 EdDSA 与 Apple 签名后自动替换重启。" : "当前为本地开发构建，未配置更新公钥。")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Button(updater.availableVersion != nil ? "立即更新" : "检查更新") {
+                            updater.checkForUpdates()
+                        }
+                        .disabled(!updater.isConfigured || !updater.canCheckForUpdates)
+                        .controlSize(.small)
+                    }
+                }
+                .padding(11)
+                .background(cardBg)
+            }
 
             HStack {
                 Spacer()
