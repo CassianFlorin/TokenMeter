@@ -99,7 +99,7 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
 
                 HStack {
-                    Text("常驻显示金额")
+                    Text("默认统计区间")
                         .font(.system(size: 12))
                     Spacer()
                     Picker("", selection: $store.settings.menuBarMetric) {

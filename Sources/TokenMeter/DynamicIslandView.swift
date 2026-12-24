@@ -30,21 +30,23 @@ struct DynamicIslandRootView: View {
             Color.clear
 
             let shape = NotchShape(topCornerRadius: topEarRadius, bottomCornerRadius: bottomCornerRadius)
+            // Hardware-friendly clip matching the inner body of NotchShape (avoids offscreen CAShapeLayer mask over NSScrollView)
+            let contentClip = UnevenRoundedRectangle(
+                topLeadingRadius: 0,
+                bottomLeadingRadius: bottomCornerRadius,
+                bottomTrailingRadius: bottomCornerRadius,
+                topTrailingRadius: 0,
+                style: .continuous
+            )
 
             ZStack(alignment: .top) {
-                // Lightweight vector backdrop with constant shadow radius so CoreAnimation never re-blurs per frame
+                // Pure vector black notch silhouette — ZERO per-frame Gaussian blur shadow!
                 shape
                     .fill(Color.black)
-                    .shadow(
-                        color: Color.black.opacity(controller.phase == .collapsed ? 0.20 : 0.44),
-                        radius: 10,
-                        x: 0,
-                        y: 4
-                    )
 
                 islandShell
                     .frame(width: islandSize.width, height: islandSize.height, alignment: .top)
-                    .clipShape(shape)
+                    .clipShape(contentClip)
                     .overlay(
                         shape
                             .stroke(
@@ -55,7 +57,7 @@ struct DynamicIslandRootView: View {
                     )
             }
             .frame(width: islandSize.width, height: islandSize.height, alignment: .top)
-            .animation(.interactiveSpring(response: 0.22, dampingFraction: 0.88), value: store.settings.alwaysShowNotchWings)
+            .animation(.spring(response: 0.20, dampingFraction: 0.92), value: store.settings.alwaysShowNotchWings)
         }
         .frame(width: controller.canvasWidth, height: controller.canvasHeight, alignment: .top)
         .preferredColorScheme(.dark)
@@ -63,27 +65,20 @@ struct DynamicIslandRootView: View {
 
     // MARK: - Island Content Switcher
 
+    @ViewBuilder
     private var islandShell: some View {
-        let peekSize = controller.peekingSize
-        let expSize = controller.expandedSize
-
-        return ZStack(alignment: .top) {
-            if controller.phase == .collapsed {
-                collapsedView
-                    .transition(.opacity)
-            } else {
-                // Keep peeking & expanded at their fixed target sizes so spring morphing is a pure
-                // GPU mask reveal with ZERO per-frame layout passes or ScrollView construction lag!
-                peekingView
-                    .frame(width: peekSize.width, height: peekSize.height, alignment: .top)
-                    .opacity(controller.phase == .peeking ? 1 : 0)
-                    .allowsHitTesting(controller.phase == .peeking)
-
-                expandedView
-                    .frame(width: expSize.width, height: expSize.height, alignment: .top)
-                    .opacity(controller.phase == .expanded ? 1 : 0)
-                    .allowsHitTesting(controller.phase == .expanded)
-            }
+        switch controller.phase {
+        case .collapsed:
+            collapsedView
+                .transition(.identity)
+        case .peeking:
+            peekingView
+                .frame(width: controller.peekingSize.width, height: controller.peekingSize.height, alignment: .top)
+                .transition(.identity)
+        case .expanded:
+            expandedView
+                .frame(width: controller.expandedSize.width, height: controller.expandedSize.height, alignment: .top)
+                .transition(.identity)
         }
     }
 
@@ -261,11 +256,22 @@ struct DynamicIslandRootView: View {
             }
             .padding(.horizontal, 28)
 
-            // Spacious single-line 3-provider pills + quota pill
+            // Spacious single-line provider pills (match active providers inside Expanded) + quota pill
             HStack(spacing: 8) {
-                peekProviderChip(name: "AGY", cost: agyProvider?.costUSD ?? 0, color: .blue)
-                peekProviderChip(name: "Codex", cost: codexProvider?.costUSD ?? 0, color: .green)
-                peekProviderChip(name: "Claude", cost: claudeProvider?.costUSD ?? 0, color: .orange)
+                if let agy = agyProvider, agy.costUSD > 0 {
+                    peekProviderChip(name: "AGY", cost: agy.costUSD, color: .blue)
+                }
+                if let codex = codexProvider, codex.costUSD > 0 {
+                    peekProviderChip(name: "Codex", cost: codex.costUSD, color: .green)
+                }
+                if let claude = claudeProvider, claude.costUSD > 0 {
+                    peekProviderChip(name: "Claude", cost: claude.costUSD, color: .orange)
+                }
+                if providers.isEmpty {
+                    Text("当前区间暂无记录")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.white.opacity(0.45))
+                }
 
                 Spacer(minLength: 4)
 
@@ -586,7 +592,7 @@ struct DynamicIslandRootView: View {
             }
 
             HStack(alignment: .bottom, spacing: 4) {
-                ForEach(points) { pt in
+                ForEach(Array(points.enumerated()), id: \.element.id) { idx, pt in
                     let totalHeight: CGFloat = 52
                     let agyH = CGFloat(pt.antigravityUSD / maxVal) * totalHeight
                     let claudeH = CGFloat(pt.claudeUSD / maxVal) * totalHeight
@@ -611,9 +617,8 @@ struct DynamicIslandRootView: View {
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 2.5))
                         }
-                        .help("\(pt.label) · 总计 \(UsageFormatter.usdPrecise(pt.totalUSD))\nAntigravity: \(UsageFormatter.usdPrecise(pt.antigravityUSD))\nClaude Code: \(UsageFormatter.usdPrecise(pt.claudeUSD))\nCodex: \(UsageFormatter.usdPrecise(pt.codexUSD))")
 
-                        Text(shortDayTick(pt.label, index: points.firstIndex(where: { $0.id == pt.id }) ?? 0, count: points.count))
+                        Text(shortDayTick(pt.label, index: idx, count: points.count))
                             .font(.system(size: 8.5))
                             .foregroundStyle(.white.opacity(0.45))
                             .monospacedDigit()

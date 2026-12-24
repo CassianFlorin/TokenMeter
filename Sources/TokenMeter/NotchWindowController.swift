@@ -93,7 +93,7 @@ final class NotchWindowController: ObservableObject {
         hoverOpenTask = nil
         hoverCloseTask?.cancel()
         hoverCloseTask = nil
-        withAnimation(.interactiveSpring(response: 0.24, dampingFraction: 0.86, blendDuration: 0.05)) {
+        withAnimation(.spring(response: 0.20, dampingFraction: 0.92)) {
             showingSettings = showSettings
             phase = .expanded
         }
@@ -109,7 +109,7 @@ final class NotchWindowController: ObservableObject {
         hoverCloseTask?.cancel()
         hoverCloseTask = nil
         isPinned = false
-        withAnimation(.interactiveSpring(response: 0.20, dampingFraction: 0.90, blendDuration: 0.05)) {
+        withAnimation(.spring(response: 0.18, dampingFraction: 0.94)) {
             showingSettings = false
             phase = .collapsed
         }
@@ -129,7 +129,7 @@ final class NotchWindowController: ObservableObject {
         if next && phase != .expanded {
             expand(showSettings: true)
         } else {
-            withAnimation(.interactiveSpring(response: 0.22, dampingFraction: 0.88)) {
+            withAnimation(.spring(response: 0.20, dampingFraction: 0.92)) {
                 showingSettings = next
             }
             if next {
@@ -166,6 +166,8 @@ final class NotchWindowController: ObservableObject {
 
         let rootView = DynamicIslandRootView(store: store, controller: self, updater: updater)
         let hosting = NSHostingView(rootView: rootView)
+        // Critical on macOS: disable AppKit min/max/intrinsic window sizing churn during SwiftUI animations
+        hosting.sizingOptions = []
         hosting.frame = NSRect(x: 0, y: 0, width: canvasWidth, height: canvasHeight)
         hosting.autoresizingMask = [.width, .height]
         panel.contentView = hosting
@@ -332,7 +334,7 @@ final class NotchWindowController: ObservableObject {
                         await MainActor.run {
                             guard let self, self.phase == .collapsed else { return }
                             if let rect = self.islandScreenRect(), rect.contains(NSEvent.mouseLocation) {
-                                withAnimation(.interactiveSpring(response: 0.23, dampingFraction: 0.86)) {
+                                withAnimation(.spring(response: 0.20, dampingFraction: 0.92)) {
                                     self.phase = .peeking
                                 }
                                 self.panel?.ignoresMouseEvents = false
@@ -357,7 +359,7 @@ final class NotchWindowController: ObservableObject {
                     await MainActor.run {
                         guard let self, self.phase == .peeking else { return }
                         if let rect = self.islandScreenRect(), !rect.contains(NSEvent.mouseLocation) {
-                            withAnimation(.interactiveSpring(response: 0.20, dampingFraction: 0.90)) {
+                            withAnimation(.spring(response: 0.18, dampingFraction: 0.94)) {
                                 self.phase = .collapsed
                             }
                             self.panel?.ignoresMouseEvents = true
