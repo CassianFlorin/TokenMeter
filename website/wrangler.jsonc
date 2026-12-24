@@ -2,6 +2,13 @@
   "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
   "name": "tokenmeter",
   "compatibility_date": "2026-12-24",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "tokenmeter.cassianflorin.com",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./public",
     "html_handling": "auto-trailing-slash",

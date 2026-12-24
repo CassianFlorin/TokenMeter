@@ -4,7 +4,7 @@
 
 **你的全模型 AI 订阅折合 API 账单，住在 MacBook 刘海里。**
 
-[官方网站](https://tokenmeter.cassian-florin.workers.dev) · [English](README.md) · [下载发布版](https://github.com/CassianFlorin/TokenMeter/releases)
+[官方网站](https://tokenmeter.cassianflorin.com) · [English](README.md) · [下载发布版](https://github.com/CassianFlorin/TokenMeter/releases)
 
 [![CI](https://github.com/CassianFlorin/TokenMeter/actions/workflows/ci.yml/badge.svg)](https://github.com/CassianFlorin/TokenMeter/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/CassianFlorin/TokenMeter?color=3b82f6)](https://github.com/CassianFlorin/TokenMeter/releases)

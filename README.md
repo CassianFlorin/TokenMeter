@@ -4,7 +4,7 @@
 
 **Your local AI API equivalent bill & subscription ROI — living inside the MacBook notch.**
 
-[Website](https://tokenmeter.cassian-florin.workers.dev) · [简体中文](README.zh-CN.md) · [Releases](https://github.com/CassianFlorin/TokenMeter/releases)
+[Website](https://tokenmeter.cassianflorin.com) · [简体中文](README.zh-CN.md) · [Releases](https://github.com/CassianFlorin/TokenMeter/releases)
 
 [![CI](https://github.com/CassianFlorin/TokenMeter/actions/workflows/ci.yml/badge.svg)](https://github.com/CassianFlorin/TokenMeter/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/CassianFlorin/TokenMeter?color=3b82f6)](https://github.com/CassianFlorin/TokenMeter/releases)
