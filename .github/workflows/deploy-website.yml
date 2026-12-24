@@ -1,0 +1,40 @@
+name: Deploy Website (Cloudflare Workers)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - ".github/workflows/deploy-website.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-website
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy Landing Page to Cloudflare Workers
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_CF_DEPLOY != 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Cloudflare API Token
+        id: cf-check
+        run: |
+          if [[ -n "${{ secrets.CLOUDFLARE_API_TOKEN }}" ]]; then
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CLOUDFLARE_API_TOKEN secret is not set; skipping automatic Cloudflare deploy."
+          fi
+
+      - name: Deploy with Wrangler
+        if: steps.cf-check.outputs.has_token == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: website

@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# SwiftPM & Xcode
+.build/
+.swiftpm/
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
+dist/
+*.dmg
+*.zip
+
+# Website & Cloudflare
+website/.wrangler/
+website/node_modules/
+website/.dev.vars
+.env
+.env.*

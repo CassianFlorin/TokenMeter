@@ -1,0 +1,95 @@
+<div align="center">
+
+# TokenMeter
+
+**Your local AI API equivalent bill & subscription ROI — living inside the MacBook notch.**
+
+[Website](https://tokenmeter.cassian-florin.workers.dev) · [简体中文](README.zh-CN.md) · [Releases](https://github.com/CassianFlorin/TokenMeter/releases)
+
+[![CI](https://github.com/CassianFlorin/TokenMeter/actions/workflows/ci.yml/badge.svg)](https://github.com/CassianFlorin/TokenMeter/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/CassianFlorin/TokenMeter?color=3b82f6)](https://github.com/CassianFlorin/TokenMeter/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black.svg?logo=apple)](https://github.com/CassianFlorin/TokenMeter/releases)
+
+</div>
+
+---
+
+## Why TokenMeter?
+
+If you pay for AI coding subscriptions (**Antigravity**, **OpenAI Codex**, **Claude Code**), you rarely know how much real API value you are actually burning — especially if you run Antigravity inside **Orca**, where sessions are split across dynamic workspace hash folders that conventional monitors miss.
+
+**TokenMeter** is a lightweight native SwiftUI macOS app that sits flush inside your MacBook notch as a 3-state Dynamic Island (or floats cleanly on external displays), scans all your local session logs read-only, syncs official model pricing, auto-detects your local subscription tiers, and calculates your real API equivalent spend & ROI.
+
+## Features
+
+- **Native 3-State Dynamic Island**:
+  - **Collapsed**: Seamless ear-curved notch pill flanking your hardware notch with live API spend and ROI multiplier (or stealth hover-only mode).
+  - **Hover Peek**: Instant spring-expanded summary card showing monthly/today spend, per-tool pills, and 5-hour quota.
+  - **Full OLED Drawer**: 7d / today / month / 30d / all-time switching, 14-day stacked trend chart, Antigravity **Orca vs. Native** split, live quota windows, and model leaderboard.
+  - **Multi-Display Aware**: Supports MacBook notch priority, external monitor floating pill, or follow-mouse display.
+- **Full Local Log Coverage (Read-Only)**:
+  - **Antigravity**: Scans both native `~/.gemini/antigravity/conversations/*.db` and dynamically discovered Orca workspaces (`~/Library/Application Support/orca/agy-sessions/*/conversations/*.db`) with WAL-safe read-only SQLite + protobuf parsing.
+  - **Claude Code**: Recursively scans `~/.claude/projects/**/*.jsonl` with `(message.id, requestId)` deduplication so streamed chunks are never double-counted.
+  - **Codex**: Scans `~/.codex/sessions/**/*.jsonl` with cached-token deduction and snapshot deduplication.
+  - **Live Quotas**: Reads local Orca quota samples (`orca-usage-readings.json`) for 5h / weekly usage bars & reset countdowns.
+- **Zero-Config Automation**:
+  - **Auto-Synced Official Pricing**: Automatically fetches public model pricing from **OpenRouter** (with **LiteLLM** fallback) every 24 hours and caches locally (`~/Library/Application Support/TokenMeter/synced_pricing.json`). Optional manual overrides via `pricing.json`.
+  - **Auto-Detected Subscriptions**: Reads your active plan tier locally from `~/.codex/auth.json` (e.g., `Plus`, `Pro Lite`, `Pro`) and `~/.claude.json` (`Pro`, `Max 5×`, `Max 20×`) — no manual typing required.
+- **Fast `mmap` Engine**: C-level byte scanning with persistent file-fingerprint caching scans gigabytes of local logs in **~0.6s** warm.
+- **CLI Audit Mode**: Run `TokenMeter --audit` in any terminal to print a full text ledger of your local usage.
+
+## Installation
+
+### Option 1: Download Prebuilt App (Signed & Notarized)
+1. Download the latest `TokenMeter-*.dmg` from [GitHub Releases](https://github.com/CassianFlorin/TokenMeter/releases/latest).
+2. Open the DMG and drag `TokenMeter.app` into **Applications**.
+3. Launch directly — signed with **Apple Developer ID** and **Notarized by Apple** (no Gatekeeper warning, no `xattr` workaround needed).
+
+### Option 2: Build from Source
+Requires macOS 14+ and Swift 5.10+ (Xcode Command Line Tools):
+
+```bash
+git clone https://github.com/CassianFlorin/TokenMeter.git
+cd TokenMeter
+./scripts/build_app.sh
+open dist/TokenMeter.app
+```
+
+### CLI Ledger Mode
+```bash
+./dist/TokenMeter.app/Contents/MacOS/TokenMeter --audit
+```
+
+## Privacy & Security
+
+- **100% local log parsing**: Your conversation logs, tokens, prompts, and credentials never leave your Mac.
+- **Minimal network access**: The only outbound request is a read-only GET to public model pricing lists (`openrouter.ai/api/v1/models` with fallback to `raw.githubusercontent.com/BerriAI/litellm`) once every 24 hours. No analytics, no telemetry, no backend server.
+
+## Project Structure
+
+```text
+TokenMeter/
+├── Package.swift
+├── Sources/TokenMeter/
+│   ├── TokenMeterApp.swift          # App entry, MenuBarExtra & --audit CLI
+│   ├── NotchWindowController.swift  # Floating NSPanel, hover state & passthrough
+│   ├── DynamicIslandView.swift      # 3-state OLED Dynamic Island UI
+│   ├── NotchShape.swift             # Concave-ear hardware notch geometry
+│   ├── SettingsView.swift           # Auto-detected plans & pricing sync panel
+│   ├── UsageStore.swift             # Async scan engine & precomputed snapshots
+│   ├── PricingCatalog.swift         # Canonical model matching & override priority
+│   ├── PricingSyncService.swift     # 24h OpenRouter / LiteLLM pricing sync
+│   └── Parsers/
+│       ├── AntigravityScanner.swift # Native + Orca WAL-safe SQLite/protobuf scanner
+│       ├── ClaudeCodeScanner.swift  # mmap JSONL scanner with stream dedup
+│       ├── CodexScanner.swift       # Codex session log scanner
+│       ├── OrcaQuotaScanner.swift   # Local quota window readings
+│       └── SubscriptionDetector.swift # Local plan tier detector (Codex & Claude)
+├── scripts/build_app.sh             # Release .app & .zip packager
+└── website/                         # Landing page deployed on Cloudflare Workers
+```
+
+## License
+
+[MIT](LICENSE) © 2026 Cassian Florin
