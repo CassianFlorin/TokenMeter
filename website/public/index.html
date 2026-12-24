@@ -1074,7 +1074,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.35 9.35 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>
           <span>GitHub</span>
         </a>
-        <a class="btn btn-primary" href="https://github.com/CassianFlorin/TokenMeter/releases/latest" target="_blank" rel="noopener" data-i18n="nav_download">下载 App</a>
+        <a class="btn btn-primary" href="/download" data-i18n="nav_download">下载 App</a>
       </div>
     </div>
   </header>
@@ -1095,9 +1095,9 @@
         </p>
 
         <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" href="https://github.com/CassianFlorin/TokenMeter/releases/latest" target="_blank" rel="noopener">
+          <a class="btn btn-primary btn-lg" id="heroDownloadBtn" href="/download">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span data-i18n="cta_download">下载 macOS 版本</span>
+            <span id="heroDownloadLabel" data-i18n="cta_download">直接下载 macOS (.dmg)</span>
           </a>
           <a class="btn btn-secondary btn-lg" href="https://github.com/CassianFlorin/TokenMeter" target="_blank" rel="noopener">
             <span data-i18n="cta_github">查看开源仓库</span>
@@ -1402,7 +1402,7 @@ open dist/TokenMeter.app</pre>
 
             <p style="margin-top:16px" data-i18n="inst_gatekeeper">已使用 Apple Developer ID 签名并通过 Apple 官方公证，下载 DMG 拖入「应用程序」即可直接打开，无需任何 xattr 放行命令。</p>
             <div style="margin-top:12px">
-              <a class="btn btn-primary" href="https://github.com/CassianFlorin/TokenMeter/releases/latest" target="_blank" rel="noopener" data-i18n="inst_dmg_btn">下载签名公证版 .dmg</a>
+              <a class="btn btn-primary" href="/download" data-i18n="inst_dmg_btn">直接下载签名公证版 .dmg</a>
             </div>
           </div>
 
@@ -1450,7 +1450,7 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         eyebrow: "开源 MIT · macOS 14+ 原生 SwiftUI · 100% 本地只读",
         hero_title: "你的全模型 AI 订阅账单，<br/>住在 Mac 刘海里。",
         hero_sub: "同时统计 <strong>Antigravity（含 Orca 动态工作区）</strong>、<strong>Codex</strong> 与 <strong>Claude Code</strong> 的本地真实消耗，自动同步 OpenRouter 官方单价与本机套餐档位，一眼看清你的订阅到底用回多少倍。",
-        cta_download: "下载 macOS 版本",
+        cta_download: "直接下载 macOS (.dmg)",
         cta_github: "查看开源仓库",
         meta_1: "4GB 日志 0.6s 热扫描",
         meta_2: "OpenRouter / LiteLLM 官方价自动同步",
@@ -1508,7 +1508,7 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         inst_src_t: "方式一：下载 Release 或源码构建",
         inst_src_d: "下载 Apple Developer ID 签名并公证的 .dmg 直接拖入「应用程序」，或一行命令从源码编译：",
         inst_gatekeeper: "已使用 Apple Developer ID 签名并通过 Apple 官方公证，下载 DMG 拖入「应用程序」即可直接打开，无需任何 xattr 放行命令。",
-        inst_dmg_btn: "下载签名公证版 .dmg",
+        inst_dmg_btn: "直接下载签名公证版 .dmg",
         inst_cli_t: "方式二：终端 CLI 对账模式",
         inst_cli_d: "附带 --audit 命令行模式，随时在终端打印分工具、分模型与配额快照：",
         copy: "复制",
@@ -1530,7 +1530,7 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         eyebrow: "MIT Open Source · Native macOS 14+ SwiftUI · 100% Local Read-Only",
         hero_title: "Your local AI API bill,<br/>living in the MacBook notch.",
         hero_sub: "Track real token spend across <strong>Antigravity (Native + Orca dynamic workspaces)</strong>, <strong>Codex</strong>, and <strong>Claude Code</strong> with auto-synced OpenRouter pricing and local subscription ROI.",
-        cta_download: "Download for macOS",
+        cta_download: "Download macOS (.dmg)",
         cta_github: "View on GitHub",
         meta_1: "0.6s warm scan on 4GB logs",
         meta_2: "Auto-synced OpenRouter / LiteLLM pricing",
@@ -1780,6 +1780,19 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
     });
 
     applyLang(currentLang);
+
+    // Fetch live latest release tag so Hero CTA shows exact version (e.g. v1.0.0)
+    fetch("/api/latest")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((info) => {
+        if (!info || !info.tag) return;
+        const ver = info.tag;
+        I18N.zh.cta_download = `直接下载 ${ver} (.dmg)`;
+        I18N.en.cta_download = `Download ${ver} (.dmg)`;
+        const label = document.getElementById("heroDownloadLabel");
+        if (label) label.textContent = I18N[currentLang].cta_download;
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>
