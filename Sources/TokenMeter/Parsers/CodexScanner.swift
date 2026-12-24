@@ -11,13 +11,21 @@ final class CodexScanner {
         let records: [UsageRecord]
     }
 
+    private struct CandidateFile {
+        let url: URL
+        let isCompressed: Bool
+        let mtime: TimeInterval
+        let size: UInt64
+    }
+
     private var cache: [String: CacheEntry] = [:]
     private let cacheURL: URL
     private let tokenNeedle = Data("\"token_count\"".utf8)
     private let turnNeedle = Data("\"turn_context\"".utf8)
 
     init() {
-        self.cacheURL = PricingCatalog.configDirectory.appendingPathComponent("cache-codex-v1.json")
+        // v2: supports both .jsonl and Zstandard-compressed .jsonl.zst archived sessions + Orca codex-accounts dedup
+        self.cacheURL = PricingCatalog.configDirectory.appendingPathComponent("cache-codex-v2.json")
         if let data = try? Data(contentsOf: cacheURL),
            let decoded = try? JSONDecoder().decode([String: CacheEntry].self, from: data) {
             self.cache = decoded
@@ -29,10 +37,14 @@ final class CodexScanner {
         let home = fm.homeDirectoryForCurrentUser
         let roots = [
             home.appendingPathComponent(".codex/sessions"),
-            home.appendingPathComponent(".codex/archived_sessions")
+            home.appendingPathComponent(".codex/archived_sessions"),
+            home.appendingPathComponent("Library/Application Support/orca/codex-accounts")
         ]
 
-        var jsonlFiles: [URL] = []
+        // Deduplicate rollout files by canonical basename (stripping .zst) across all roots
+        // so mirrored sessions between ~/.codex and orca/codex-accounts are never double-counted.
+        var bestByCanonicalName: [String: CandidateFile] = [:]
+
         for root in roots {
             guard fm.fileExists(atPath: root.path) else { continue }
             if let enumerator = fm.enumerator(
@@ -41,13 +53,44 @@ final class CodexScanner {
                 options: [.skipsHiddenFiles]
             ) {
                 for case let fileURL as URL in enumerator {
-                    if fileURL.pathExtension == "jsonl" {
-                        jsonlFiles.append(fileURL)
+                    let name = fileURL.lastPathComponent
+                    let isZst = name.hasSuffix(".jsonl.zst")
+                    let isPlain = name.hasSuffix(".jsonl")
+                    guard isZst || isPlain else { continue }
+                    // Skip auxiliary non-session logs (e.g. node_repl/events.jsonl)
+                    if !name.hasPrefix("rollout-") && !fileURL.path.contains("/sessions/") && !fileURL.path.contains("/archived_sessions/") {
+                        continue
+                    }
+
+                    guard let values = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]) else {
+                        continue
+                    }
+                    let mtime = values.contentModificationDate?.timeIntervalSince1970 ?? 0
+                    let size = UInt64(values.fileSize ?? 0)
+                    let canonical = isZst ? String(name.dropLast(4)) : name
+                    let candidate = CandidateFile(url: fileURL, isCompressed: isZst, mtime: mtime, size: size)
+
+                    if let existing = bestByCanonicalName[canonical] {
+                        // Prefer uncompressed .jsonl over .jsonl.zst; otherwise prefer newer/larger file
+                        let preferCandidate: Bool
+                        if existing.isCompressed != candidate.isCompressed {
+                            preferCandidate = !candidate.isCompressed
+                        } else if abs(candidate.mtime - existing.mtime) > 1.0 {
+                            preferCandidate = candidate.mtime > existing.mtime
+                        } else {
+                            preferCandidate = candidate.size > existing.size
+                        }
+                        if preferCandidate {
+                            bestByCanonicalName[canonical] = candidate
+                        }
+                    } else {
+                        bestByCanonicalName[canonical] = candidate
                     }
                 }
             }
         }
 
+        let uniqueFiles = Array(bestByCanonicalName.values)
         var activePaths = Set<String>()
         var allRecords: [UsageRecord] = []
         var cacheDirty = false
@@ -57,16 +100,10 @@ final class CodexScanner {
         let isoPlain = ISO8601DateFormatter()
         isoPlain.formatOptions = [.withInternetDateTime]
 
-        for fileURL in jsonlFiles {
-            let path = fileURL.path
+        for candidate in uniqueFiles {
+            let path = candidate.url.path
             activePaths.insert(path)
-
-            guard let values = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]) else {
-                continue
-            }
-            let mtime = values.contentModificationDate?.timeIntervalSince1970 ?? 0
-            let size = UInt64(values.fileSize ?? 0)
-            let fp = FileFingerprint(mtime: mtime, size: size)
+            let fp = FileFingerprint(mtime: candidate.mtime, size: candidate.size)
 
             if let cached = cache[path], cached.fingerprint == fp {
                 allRecords.append(contentsOf: cached.records)
@@ -74,8 +111,8 @@ final class CodexScanner {
             }
 
             let parsed = parseFile(
-                at: fileURL,
-                fallbackDate: Date(timeIntervalSince1970: mtime),
+                at: candidate.url,
+                fallbackDate: Date(timeIntervalSince1970: candidate.mtime),
                 isoWithFrac: isoWithFrac,
                 isoPlain: isoPlain
             )
@@ -89,7 +126,7 @@ final class CodexScanner {
         if cacheDirty || cache.count != beforeCount {
             saveCache()
         }
-        return (allRecords, jsonlFiles.count)
+        return (allRecords, uniqueFiles.count)
     }
 
     private func saveCache() {

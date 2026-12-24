@@ -31,7 +31,7 @@ If you pay for AI coding subscriptions (**Antigravity**, **OpenAI Codex**, **Cla
 - **Full Local Log Coverage (Read-Only)**:
   - **Antigravity**: Scans both native `~/.gemini/antigravity/conversations/*.db` and dynamically discovered Orca workspaces (`~/Library/Application Support/orca/agy-sessions/*/conversations/*.db`) with WAL-safe read-only SQLite + protobuf parsing.
   - **Claude Code**: Recursively scans `~/.claude/projects/**/*.jsonl` with `(message.id, requestId)` deduplication so streamed chunks are never double-counted.
-  - **Codex**: Scans `~/.codex/sessions/**/*.jsonl` with cached-token deduction and snapshot deduplication.
+  - **Codex**: Scans `~/.codex/sessions`, `~/.codex/archived_sessions`, and Orca `codex-accounts` — natively streaming both `.jsonl` and Zstandard-compressed `.jsonl.zst` archives via `libzstd` with cross-directory rollout deduplication and cached-token deduction.
   - **Live Quotas**: Reads local Orca quota samples (`orca-usage-readings.json`) for 5h / weekly usage bars & reset countdowns.
 - **Zero-Config Automation**:
   - **Auto-Synced Official Pricing**: Automatically fetches public model pricing from **OpenRouter** (with **LiteLLM** fallback) every 24 hours and caches locally (`~/Library/Application Support/TokenMeter/synced_pricing.json`). Optional manual overrides via `pricing.json`.

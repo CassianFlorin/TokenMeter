@@ -10,13 +10,15 @@ let package = Package(
         .executable(name: "TokenMeter", targets: ["TokenMeter"])
     ],
     dependencies: [
-        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1")
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1"),
+        .package(url: "https://github.com/facebook/zstd", exact: "1.6.0")
     ],
     targets: [
         .executableTarget(
             name: "TokenMeter",
             dependencies: [
-                .product(name: "Sparkle", package: "Sparkle")
+                .product(name: "Sparkle", package: "Sparkle"),
+                .product(name: "libzstd", package: "zstd")
             ],
             path: "Sources/TokenMeter",
             linkerSettings: [

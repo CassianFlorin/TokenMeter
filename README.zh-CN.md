@@ -31,7 +31,7 @@
 - **全本地只读全量扫描**：
   - **Antigravity**：同时覆盖原生 `~/.gemini/antigravity` 与 Orca 动态工作区 `~/Library/Application Support/orca/agy-sessions/*`，支持 WAL-safe 只读 SQLite 与 Protobuf 解析。
   - **Claude Code**：递归扫描 `~/.claude/projects`，按 `(message.id, requestId)` 精确去重流式分片。
-  - **Codex**：扫描 `~/.codex/sessions`，自动扣减缓存 Token 与重复快照。
+  - **Codex**：覆盖 `~/.codex/sessions`、`~/.codex/archived_sessions` 与 Orca `codex-accounts`，内置 `libzstd` 原生流式解压 `.jsonl.zst` 归档日志，并按 rollout 文件跨目录精确去重与扣减缓存 Token。
   - **实时配额**：读取本机 Orca 配额采样，展示 5h / 周限额进度条与重置倒计时。
 - **全自动零心智配置**：
   - **官方单价自动同步**：每 24 小时自动从 **OpenRouter**（失败自动回退 **LiteLLM**）拉取最新公开 API 单价并缓存本地，离线可用；同时保留 `pricing.json` 手动覆写能力。
