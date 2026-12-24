@@ -24,6 +24,13 @@ mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources" "$APP_DIR/Conte
 cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/TokenMeter"
 chmod +x "$APP_DIR/Contents/MacOS/TokenMeter"
 
+if [[ ! -f "$ROOT_DIR/Resources/AppIcon.icns" && -x "$ROOT_DIR/scripts/make-appicon.sh" ]]; then
+  "$ROOT_DIR/scripts/make-appicon.sh"
+fi
+if [[ -f "$ROOT_DIR/Resources/AppIcon.icns" ]]; then
+  cp "$ROOT_DIR/Resources/AppIcon.icns" "$APP_DIR/Contents/Resources/AppIcon.icns"
+fi
+
 # Embed Sparkle.framework (keep symlinks intact via ditto; strip unused XPC services for non-sandboxed app)
 SPARKLE_SRC="$BIN_DIR/Sparkle.framework"
 if [[ ! -d "$SPARKLE_SRC" ]]; then
@@ -69,6 +76,8 @@ cat > "$APP_DIR/Contents/Info.plist" << EOF
     <string>TokenMeter</string>
     <key>CFBundleDisplayName</key>
     <string>TokenMeter</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

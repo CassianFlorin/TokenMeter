@@ -2,6 +2,13 @@
 
 All notable changes to **TokenMeter** are documented here.
 
+## [1.0.1] - 2026-12-24
+
+### Added
+- Native macOS obsidian gauge & notch app icon (`Resources/AppIcon.icns`) bundled into `.app` and `.dmg` installers.
+- 1-click direct `/download` DMG streaming endpoint via Cloudflare Workers (no GitHub page redirect) + `/api/latest` version feed.
+- Full SEO / AEO / GEO discoverability (`robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, 1200×630 `og-image.png`, JSON-LD `SoftwareApplication` + `FAQPage`, comparison matrix & bilingual FAQ).
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

@@ -82,6 +82,12 @@ mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources" "$APP_DIR/Conte
 cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/$APP"
 chmod +x "$APP_DIR/Contents/MacOS/$APP"
 
+if [[ ! -f "$ROOT/Resources/AppIcon.icns" && -x "$ROOT/scripts/make-appicon.sh" ]]; then
+  "$ROOT/scripts/make-appicon.sh"
+fi
+[[ -f "$ROOT/Resources/AppIcon.icns" ]] || die "missing Resources/AppIcon.icns"
+cp "$ROOT/Resources/AppIcon.icns" "$APP_DIR/Contents/Resources/AppIcon.icns"
+
 SPARKLE_SRC="$BIN_DIR/Sparkle.framework"
 if [[ ! -d "$SPARKLE_SRC" ]]; then
   SPARKLE_SRC="$ROOT/.build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
@@ -126,6 +132,8 @@ cat > "$APP_DIR/Contents/Info.plist" <<EOF
     <string>${APP}</string>
     <key>CFBundleDisplayName</key>
     <string>${APP}</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
