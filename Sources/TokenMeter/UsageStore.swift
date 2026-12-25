@@ -319,6 +319,16 @@ final class UsageStore: ObservableObject {
         rescheduleTimer()
     }
 
+    // MARK: - Usage Share Card Aggregation
+
+    func makeCardData(range: UsageCardRange) -> UsageCardData {
+        UsageScanEngine.buildCardData(
+            raw: lastRawResult,
+            range: range,
+            monthlySubscriptionUSD: totalEffectiveMonthlySubscriptionUSD
+        )
+    }
+
     // MARK: - Effective Subscription Resolution (Auto-detected + Optional Override)
 
     var totalEffectiveMonthlySubscriptionUSD: Double {

@@ -916,6 +916,27 @@ struct DynamicIslandRootView: View {
                 .truncationMode(.tail)
             Spacer()
             Button {
+                controller.openUsageCard()
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 9.5, weight: .semibold))
+                    Text("分享卡片")
+                        .font(.system(size: 10, weight: .medium))
+                }
+                .foregroundStyle(.white.opacity(0.75))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3.5)
+                .background(
+                    Capsule()
+                        .fill(Color.white.opacity(0.08))
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.6))
+                )
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("生成用量分享卡片（1080px PNG）")
+            Button {
                 NSApplication.shared.terminate(nil)
             } label: {
                 Text("退出")

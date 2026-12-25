@@ -5,14 +5,23 @@ import AppKit
 final class AppRuntime: ObservableObject {
     let store: UsageStore
     let updater: UpdaterController
+    let usageCard: UsageCardWindowController
     let island: NotchWindowController
 
     init() {
         let store = UsageStore()
         let updater = UpdaterController()
+        let usageCard = UsageCardWindowController(store: store)
         self.store = store
         self.updater = updater
-        self.island = NotchWindowController(store: store, updater: updater)
+        self.usageCard = usageCard
+        self.island = NotchWindowController(
+            store: store,
+            updater: updater,
+            onOpenUsageCard: {
+                usageCard.present(initialRange: store.selectedRange)
+            }
+        )
 
         // One silent background update check shortly after launch
         Task { @MainActor in
@@ -113,6 +122,10 @@ struct TokenMeterApp: App {
 
             Button("立即刷新本地日志") {
                 runtime.store.refresh()
+            }
+
+            Button("制作分享卡片...") {
+                runtime.island.openUsageCard()
             }
 
             if runtime.updater.isConfigured {

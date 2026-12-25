@@ -199,6 +199,35 @@ struct SettingsView: View {
             .padding(11)
             .background(cardBg)
 
+            // Usage Share Card Studio
+            if let controller {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("用量分享卡片")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Text("1080px PNG")
+                            .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                    }
+
+                    HStack(spacing: 10) {
+                        Text("按真实用量解锁白 / 黑 / 蓝卡，支持双语与回本倍数折算。")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Button("制作分享卡片") {
+                            controller.openUsageCard()
+                        }
+                        .controlSize(.small)
+                    }
+                }
+                .padding(11)
+                .background(cardBg)
+            }
+
             // Software Update (Sparkle 2)
             if let updater {
                 VStack(alignment: .leading, spacing: 8) {

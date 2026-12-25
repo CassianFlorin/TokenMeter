@@ -24,6 +24,7 @@ final class NotchWindowController: ObservableObject {
 
     private let store: UsageStore
     private let updater: UpdaterController
+    private let onOpenUsageCard: (() -> Void)?
     private var panel: NotchPanel?
     private var currentScreen: NSScreen?
     private var globalMoveMonitor: Any?
@@ -38,9 +39,10 @@ final class NotchWindowController: ObservableObject {
     let canvasWidth: CGFloat = 490
     let canvasHeight: CGFloat = 620
 
-    init(store: UsageStore, updater: UpdaterController) {
+    init(store: UsageStore, updater: UpdaterController, onOpenUsageCard: (() -> Void)? = nil) {
         self.store = store
         self.updater = updater
+        self.onOpenUsageCard = onOpenUsageCard
         setupPanel()
         setupEventMonitors()
         observeSettingsAndScreens()
@@ -136,6 +138,11 @@ final class NotchWindowController: ObservableObject {
                 activatePanelForTyping()
             }
         }
+    }
+
+    func openUsageCard() {
+        collapse()
+        onOpenUsageCard?()
     }
 
     func activatePanelForTyping() {

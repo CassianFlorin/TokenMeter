@@ -2,6 +2,17 @@
 
 All notable changes to **TokenMeter** are documented here.
 
+## [1.1.0] - 2026-12-25
+
+### Added
+- Native **Usage Share Card Studio** (pure-vector SwiftUI `ImageRenderer`, exporting crisp `1080px`-wide Retina PNGs with zero new dependencies).
+- Real-usage achievement tiers: **White** (`< $1,000` / `< 100M`), **Black** (`≥ $1,000` / `≥ 100M`), and **Blue** (`≥ $10,000` / `≥ 1B`) with locked higher tiers, anti-spoof clamping, and unlock progress bar.
+- Strict window-aligned **ROI multiplier** calculation (exact for This Month / Last 30 Days; transparently prorated and labeled for Last 7 Days, Last 3 Months, YTD, and All Time).
+- 6 timeframes (`7d`, `30d`, `This Month`, `3m`, `YTD`, `All Time`) with Fritsch–Carlson monotone cubic cumulative curve and proportional provider breakdown.
+- **Dynamic** (`1080 × auto`), **Square 1:1** (`1080 × 1080`), and **Story 9:16** (`1080 × 1920`) aspect ratios, bilingual **中文 / English** card output, optional Top 3 models, and optional `@handle` attribution.
+- Copy to clipboard (PNG + TIFF), save PNG, and macOS native `NSSharingServicePicker` sharing (image + bilingual summary caption).
+- Entry points added to the expanded Dynamic Island footer, menu bar menu, and Settings.
+
 ## [1.0.1] - 2026-12-24
 
 ### Added
