@@ -1,0 +1,90 @@
+name: Bug Report / 问题反馈
+description: Report a bug, crash, wrong calculation, or display issue / 反馈崩溃、统计异常或显示问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Privacy notice / 隐私提醒**: Please do **not** paste raw conversation logs, prompts, API keys, or auth files (`~/.codex/auth.json`, `~/.claude.json`). Sanitize any output before submitting.
+        >
+        > 请**不要**粘贴原始对话日志、Prompt、API Key 或认证文件，提交前请先脱敏。
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area / 涉及模块
+      options:
+        - Dynamic Island UI / 灵动岛界面
+        - "Log Parser: Antigravity"
+        - "Log Parser: Claude Code"
+        - "Log Parser: Codex"
+        - Pricing Sync / ROI / 单价同步与回本倍数
+        - Quotas / Subscription Detection / 配额与套餐识别
+        - Usage Share Card Studio / 分享卡片工坊
+        - Sparkle Auto-Update / 自动更新
+        - Website / 官网
+        - Build / Packaging / 构建与打包
+        - Other / 其他
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: TokenMeter Version & Install Method / 版本与安装方式
+      placeholder: "e.g. v1.1.0 (DMG) or commit abc1234 (source build)"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: macOS Version & Chip / 系统版本与芯片
+      placeholder: "e.g. macOS 15.3, Apple M3 Pro (or Intel)"
+    validations:
+      required: true
+
+  - type: input
+    id: display
+    attributes:
+      label: Display Setup / 显示器环境
+      placeholder: "e.g. Built-in MacBook Pro notch + 4K external monitor"
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description & Reproduction Steps / 问题描述与复现步骤
+      placeholder: |
+        1. Open / Run ...
+        2. Switch to ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs Actual Behavior / 预期行为与实际表现
+      placeholder: |
+        Expected / 预期：
+        Actual / 实际：
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized `--audit` Output or Screenshots / 脱敏后的 `--audit` 输出或截图
+      description: Optional. Run `./dist/TokenMeter.app/Contents/MacOS/TokenMeter --audit` and remove sensitive paths/identifiers if needed.
+      render: text
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Checklist / 提交前确认
+      options:
+        - label: I searched existing issues and README FAQ / 我已搜索现有 Issue 与 README 常见问题
+          required: true
+        - label: I removed all private logs, prompts, tokens, and credentials / 我已移除隐私日志、Prompt、Token 与凭证信息
+          required: true

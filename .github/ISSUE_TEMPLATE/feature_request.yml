@@ -1,0 +1,53 @@
+name: Feature Request / 功能建议
+description: Propose a new feature or improvement / 提出新功能或体验改进建议
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Motivation (解决什么痛点)
+      description: Describe the pain point or workflow you want to improve.
+      placeholder: "When I ..., it is hard to ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution (期望方案)
+      description: Describe the behavior, UI, or CLI interface you have in mind.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area / 涉及模块
+      options:
+        - Dynamic Island UI / 灵动岛界面
+        - Log Parsers / 本地日志解析
+        - Pricing Sync / ROI / 单价同步与回本倍数
+        - Quotas / Subscription Detection / 配额与套餐识别
+        - Usage Share Card Studio / 分享卡片工坊
+        - CLI (`--audit`)
+        - Website / Docs / 官网与文档
+        - Other / 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Alternatives Considered / Additional Context (可选补充)
+      description: Add mockups, references, or alternative approaches considered.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Alignment & Contribution / 原则确认
+      options:
+        - label: This idea stays local-first, read-only, and zero-telemetry / 该建议符合本地优先、只读与零遥测原则
+          required: true
+        - label: I am willing to submit a PR for this / 我愿意为此提交 PR（可选）
+          required: false

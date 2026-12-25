@@ -1,0 +1,55 @@
+name: New Log Parser / 适配新的 AI 工具日志
+description: Request support for a new AI coding tool or local log format / 申请适配新的 AI 工具本地日志
+title: "[Parser]: "
+labels: ["enhancement", "parser"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Privacy notice / 隐私提醒**: Share only minimal **anonymized** schema samples. Replace real prompts, file paths, usernames, account IDs, and keys with placeholders.
+        >
+        > 请仅提供**脱敏后的最小数据结构示例**，并将真实 Prompt、用户名、账号 ID 与密钥替换为占位符。
+
+  - type: input
+    id: tool
+    attributes:
+      label: AI Tool Name & Website / 工具名称与官网
+      placeholder: "e.g. ExampleCode (https://example.com)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: paths
+    attributes:
+      label: Local Log Paths & Format / 本地日志路径与格式
+      description: Include all known macOS paths and formats (SQLite, JSONL, `.jsonl.zst`, etc.).
+      placeholder: |
+        - ~/.example/sessions/**/*.jsonl
+        - ~/Library/Application Support/example/*.db (SQLite)
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Anonymized Sample Schema / 脱敏后的日志数据结构示例
+      description: Show the fields containing model name, input/output/cache tokens, and timestamp.
+      render: json
+    validations:
+      required: true
+
+  - type: textarea
+    id: dedup
+    attributes:
+      label: Deduplication / Multi-Workspace Notes / 去重与多工作区说明
+      description: Optional. Note if streamed chunks repeat IDs, if archives overlap active logs, or if workspaces live in hashed folders.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist / 提交前确认
+      options:
+        - label: The sample above is anonymized and contains no personal data or secrets / 示例已脱敏，不含任何个人数据或密钥
+          required: true
+        - label: I am willing to contribute a parser PR / 我愿意贡献该解析器的 PR（可选）
+          required: false

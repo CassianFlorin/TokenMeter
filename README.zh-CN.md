@@ -88,6 +88,14 @@ open dist/TokenMeter.app
   可以，支持内置刘海屏优先、外接屏顶部居中悬浮胶囊与跟随鼠标屏幕切换。
 - **AI 检索 / 机器可读文档**：[`llms.txt`](https://tokenmeter.cassianflorin.com/llms.txt) · [`llms-full.txt`](https://tokenmeter.cassianflorin.com/llms-full.txt)
 
+## 参与贡献
+
+欢迎提交问题反馈、功能建议以及新的本地日志解析适配器！
+
+- 阅读 [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md)（[English Contributing Guide](CONTRIBUTING.md)），了解项目核心原则、本地测试步骤（`./scripts/build_app.sh` + `--audit`）及解析器缓存验证方式。
+- 提交 [Issue](https://github.com/CassianFlorin/TokenMeter/issues/new/choose) 时请选择对应模板（问题反馈 / 功能建议 / 适配新日志解析器）。
+- 向 `main` 分支发起职责单一的 Pull Request，并按 PR 模板填写测试与检查项。
+
 ## 开源协议
 
 [MIT License](LICENSE) © 2026 Cassian Florin

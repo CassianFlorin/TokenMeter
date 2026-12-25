@@ -114,6 +114,14 @@ TokenMeter/
   Yes — choose between MacBook notch priority, an external-monitor floating pill, or follow-mouse display switching.
 - **LLM / AI Search Reference**: See [`llms.txt`](https://tokenmeter.cassianflorin.com/llms.txt) and [`llms-full.txt`](https://tokenmeter.cassianflorin.com/llms-full.txt).
 
+## Contributing
+
+Contributions, bug reports, and new local log parser adapters are welcome!
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) ([简体中文贡献指南](CONTRIBUTING.zh-CN.md)) for project rules, local testing commands (`./scripts/build_app.sh` + `--audit`), and parser cache verification.
+- Open an [issue](https://github.com/CassianFlorin/TokenMeter/issues/new/choose) using the matching template (Bug Report, Feature Request, or New Log Parser).
+- Submit focused pull requests against `main` using the PR template.
+
 ## License
 
 [MIT](LICENSE) © 2026 Cassian Florin
