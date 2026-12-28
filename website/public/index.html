@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TokenMeter — macOS 刘海灵动岛 AI 用量与折合 API 账单 (Antigravity / Codex / Claude Code)</title>
   <meta name="description" content="TokenMeter 是 MIT 开源的原生 macOS 刘海灵动岛工具：100% 本地只读扫描 Antigravity（含 Orca 动态工作区）、OpenAI Codex 与 Claude Code 消耗，24 小时自动同步 OpenRouter 官方单价与本机订阅套餐，实时计算折合 API 费用与回本倍数。" />
-  <meta name="keywords" content="TokenMeter, macOS Dynamic Island, MacBook notch, Antigravity usage, Orca Antigravity token tracker, Codex usage monitor, Claude Code API cost, AI subscription ROI, OpenRouter pricing, ccusage alternative, CodexBar alternative, CodexIsland alternative" />
+  <meta name="keywords" content="TokenMeter, macOS Dynamic Island, MacBook notch, Antigravity usage, Orca Antigravity token tracker, Codex usage monitor, Claude Code API cost, AI subscription ROI, usage share card, AI token card, OpenRouter pricing, ccusage alternative, CodexBar alternative, CodexIsland alternative" />
   <meta name="author" content="Cassian Florin" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="theme-color" content="#050608" />
@@ -58,7 +58,7 @@
         "description": "Open-source native SwiftUI macOS Dynamic Island utility that scans local Antigravity (Native + Orca dynamic workspaces), OpenAI Codex, and Claude Code logs read-only, auto-syncs official OpenRouter/LiteLLM pricing, and calculates real API equivalent cost and subscription ROI.",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS 14.0 or later (Apple Silicon)",
-        "softwareVersion": "1.0.0",
+        "softwareVersion": "1.1.0",
         "url": "https://tokenmeter.cassianflorin.com/",
         "downloadUrl": "https://tokenmeter.cassianflorin.com/download",
         "installUrl": "https://tokenmeter.cassianflorin.com/download",
@@ -81,6 +81,7 @@
           "24-hour automatic OpenRouter and LiteLLM official API pricing sync",
           "Automatic local subscription tier detection from Codex and Claude credentials",
           "Apple Developer ID signed and notarized DMG with Sparkle 2 built-in auto-updates",
+          "Native 1080px pure-vector Usage Share Card Studio with earned White/Black/Blue achievement tiers, monotone cumulative curve, strict window-aligned ROI, and bilingual ZH/EN export",
           "CLI --audit mode for instant terminal usage ledgers"
         ]
       },
@@ -1011,6 +1012,468 @@
       flex-shrink: 0;
     }
 
+    /* Usage Share Card Studio (v1.1.0) */
+    .share-studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .share-copy {
+      min-width: 0;
+    }
+
+    .share-copy h2 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      margin-bottom: 12px;
+    }
+
+    .share-copy > p {
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.65;
+      margin-bottom: 22px;
+    }
+
+    .share-control-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin-bottom: 8px;
+    }
+
+    .tier-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tier-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .tier-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border-strong);
+    }
+
+    .tier-btn.active {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.55);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.18) inset;
+    }
+
+    .tier-btn-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .tier-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .tier-swatch.sw-white { background: linear-gradient(135deg, #fcfdff, #cbd5e1); }
+    .tier-swatch.sw-black { background: linear-gradient(135deg, #252b3b, #050609); }
+    .tier-swatch.sw-blue { background: linear-gradient(135deg, #1d4ed8, #071a40); }
+
+    .tier-req {
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      color: var(--faint);
+    }
+
+    .metric-switcher {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .metric-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .metric-btn:hover { color: var(--text); }
+    .metric-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .share-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .share-spec-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+    }
+
+    .share-stage {
+      min-width: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      border-radius: 22px;
+      background:
+        radial-gradient(460px 260px at 50% 10%, rgba(59, 130, 246, 0.12), transparent 70%),
+        rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+    }
+
+    .uc-card {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 20px;
+      padding: 22px 22px 18px;
+      overflow: hidden;
+      transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, color 0.22s ease;
+      --uc-ink: #f8fafc;
+      --uc-sub: #a8b5ca;
+      --uc-faint: #78869e;
+      --uc-surface: rgba(255, 255, 255, 0.055);
+      --uc-surface-border: rgba(255, 255, 255, 0.09);
+      --uc-divider: rgba(255, 255, 255, 0.09);
+      --uc-badge-bg: rgba(255, 255, 255, 0.09);
+      --uc-badge-border: rgba(255, 255, 255, 0.18);
+      --uc-badge-ink: #eef4ff;
+      --uc-track: rgba(255, 255, 255, 0.09);
+      --uc-grid: rgba(255, 255, 255, 0.08);
+      --uc-roi-bg: rgba(34, 197, 94, 0.16);
+      --uc-roi-border: rgba(74, 222, 128, 0.34);
+      --uc-roi-ink: #4ade80;
+    }
+
+    .uc-card[data-tier="white"] {
+      background:
+        radial-gradient(280px 220px at 88% 8%, rgba(37, 99, 235, 0.09), transparent 70%),
+        linear-gradient(155deg, #fcfdff 0%, #f3f6fb 56%, #ecf1f7 100%);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.65) inset;
+      --uc-ink: #0f172a;
+      --uc-sub: #475569;
+      --uc-faint: #64748b;
+      --uc-surface: rgba(255, 255, 255, 0.86);
+      --uc-surface-border: rgba(15, 23, 42, 0.08);
+      --uc-divider: rgba(15, 23, 42, 0.09);
+      --uc-badge-bg: rgba(15, 23, 42, 0.06);
+      --uc-badge-border: rgba(15, 23, 42, 0.13);
+      --uc-badge-ink: #1e293b;
+      --uc-track: rgba(15, 23, 42, 0.08);
+      --uc-grid: rgba(15, 23, 42, 0.09);
+      --uc-roi-bg: rgba(16, 185, 129, 0.12);
+      --uc-roi-border: rgba(16, 185, 129, 0.28);
+      --uc-roi-ink: #047857;
+    }
+
+    .uc-card[data-tier="black"] {
+      background:
+        radial-gradient(300px 220px at 88% 8%, rgba(59, 130, 246, 0.22), transparent 72%),
+        radial-gradient(240px 200px at 12% 92%, rgba(34, 211, 238, 0.09), transparent 72%),
+        linear-gradient(155deg, #151821 0%, #0b0d13 55%, #050609 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 30px 72px rgba(0, 0, 0, 0.72), 0 0 80px rgba(59, 130, 246, 0.10);
+    }
+
+    .uc-card[data-tier="blue"] {
+      background:
+        radial-gradient(320px 220px at 88% 8%, rgba(56, 189, 248, 0.28), transparent 72%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(155deg, #0e2d6a 0%, #0a3580 54%, #061941 100%);
+      background-size: auto, 32px 32px, 32px 32px, auto;
+      border: 1px solid rgba(125, 211, 252, 0.30);
+      box-shadow: 0 30px 75px rgba(0, 0, 0, 0.72), 0 0 90px rgba(56, 189, 248, 0.16);
+      --uc-sub: #c3ddfd;
+      --uc-faint: #8ebaf0;
+      --uc-surface: rgba(5, 20, 52, 0.38);
+      --uc-surface-border: rgba(125, 211, 252, 0.20);
+      --uc-divider: rgba(255, 255, 255, 0.12);
+      --uc-badge-bg: rgba(56, 189, 248, 0.18);
+      --uc-badge-border: rgba(125, 211, 252, 0.38);
+      --uc-badge-ink: #e0f2fe;
+      --uc-track: rgba(255, 255, 255, 0.12);
+      --uc-grid: rgba(255, 255, 255, 0.12);
+      --uc-roi-bg: rgba(52, 211, 153, 0.18);
+      --uc-roi-border: rgba(110, 231, 183, 0.36);
+      --uc-roi-ink: #6ee7b7;
+    }
+
+    .uc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .uc-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--uc-ink);
+    }
+
+    .uc-glyph {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--uc-badge-bg);
+      border: 1px solid var(--uc-badge-border);
+      display: grid;
+      place-items: center;
+    }
+
+    .uc-tier-pill {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--uc-badge-bg);
+      border: 1px solid var(--uc-badge-border);
+      color: var(--uc-badge-ink);
+    }
+
+    .uc-date {
+      text-align: right;
+      font-size: 9.5px;
+      line-height: 1.35;
+      color: var(--uc-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .uc-date strong {
+      display: block;
+      color: var(--uc-faint);
+      font-weight: 600;
+    }
+
+    .uc-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .uc-eyebrow {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--uc-sub);
+    }
+
+    .uc-roi-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      background: var(--uc-roi-bg);
+      border: 1px solid var(--uc-roi-border);
+      color: var(--uc-roi-ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .uc-hero-value {
+      font-size: clamp(32px, 5vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+      color: var(--uc-ink);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 10px;
+    }
+
+    .uc-telemetry {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .uc-tel-item small {
+      display: block;
+      font-size: 8.5px;
+      color: var(--uc-faint);
+      margin-bottom: 1px;
+    }
+
+    .uc-tel-item strong {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--uc-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .uc-panel {
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: var(--uc-surface);
+      border: 1px solid var(--uc-surface-border);
+      margin-bottom: 10px;
+    }
+
+    .uc-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--uc-sub);
+      margin-bottom: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .uc-panel-head span:last-child { color: var(--uc-faint); }
+
+    .uc-chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .uc-xticks {
+      display: flex;
+      justify-content: space-between;
+      padding-right: 44px;
+      margin-top: 4px;
+      font-size: 8.5px;
+      color: var(--uc-faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .uc-stack-bar {
+      display: flex;
+      gap: 2.5px;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--uc-track);
+      margin-bottom: 9px;
+    }
+
+    .uc-stack-seg {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .uc-prov-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      padding: 3px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .uc-prov-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--uc-ink);
+      min-width: 0;
+    }
+
+    .uc-prov-pct {
+      font-size: 8.5px;
+      font-weight: 600;
+      color: var(--uc-sub);
+      background: var(--uc-track);
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .uc-prov-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .uc-prov-right span {
+      font-size: 9.5px;
+      color: var(--uc-faint);
+    }
+
+    .uc-prov-right strong {
+      font-size: 11px;
+      color: var(--uc-ink);
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .uc-footer {
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px solid var(--uc-divider);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 8.5px;
+      color: var(--uc-faint);
+    }
+
+    .uc-footer code {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--uc-sub);
+    }
+
     /* Bento Features */
     .bento {
       display: grid;
@@ -1231,7 +1694,7 @@
 
     @media (max-width: 860px) {
       .nav-links { display: none; }
-      .compare-grid, .bento, .install-grid, .faq-list { grid-template-columns: minmax(0, 1fr); }
+      .compare-grid, .share-studio-grid, .bento, .install-grid, .faq-list { grid-template-columns: minmax(0, 1fr); }
       .mac-screen { min-height: 515px; }
       .island[data-state="peeking"] { width: min(448px, calc(100% - 16px)); }
     }
@@ -1267,6 +1730,9 @@
       section.block { padding: 48px 0; }
       .code-box { font-size: 11.5px; }
       .terminal-out { font-size: 10.5px; }
+      .share-stage { padding: 12px; }
+      .uc-card { padding: 16px 16px 14px; }
+      .uc-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -1286,6 +1752,7 @@
 
       <nav class="nav-links">
         <a href="#why" data-i18n="nav_why">为什么做它</a>
+        <a href="#share-card" data-i18n="nav_card">分享卡片</a>
         <a href="#features" data-i18n="nav_features">核心能力</a>
         <a href="#install" data-i18n="nav_install">安装使用</a>
         <a href="#faq" data-i18n="nav_faq">常见问题</a>
@@ -1308,7 +1775,7 @@
       <div class="container">
         <a class="eyebrow" id="eyebrowBadge" href="https://github.com/CassianFlorin/TokenMeter/releases/latest" target="_blank" rel="noopener">
           <span class="dot"></span>
-          <span id="eyebrowVersion" style="color:#ffffff;font-weight:700">v1.0.2</span>
+          <span id="eyebrowVersion" style="color:#ffffff;font-weight:700">v1.1.0</span>
           <span style="opacity:0.45">·</span>
           <span data-i18n="eyebrow">MIT 开源 · macOS 14+ 原生 SwiftUI · 100% 本地只读</span>
         </a>
@@ -1520,6 +1987,106 @@
       </div>
     </section>
 
+    <!-- Usage Share Card Studio (v1.1.0) -->
+    <section class="block" id="share-card">
+      <div class="container">
+        <div class="share-studio-grid">
+          <div class="share-copy">
+            <div class="section-tag" data-i18n="card_tag">NEW IN v1.1.0</div>
+            <h2 data-i18n="card_title">把你的真实消耗，铸成一张 1080px 成就卡</h2>
+            <p data-i18n="card_sub">纯矢量 SwiftUI 渲染，零第三方依赖。白 / 黑 / 蓝三档按真实用量门槛自动解锁（未达标带锁防伪造），内置单调三次累计曲线、严格按窗口折算的回本倍数与中英双语导出。</p>
+
+            <div class="share-control-label" data-i18n="card_tier_lbl">体验三档真实成就卡面</div>
+            <div class="tier-switcher" role="group" aria-label="Card Tier">
+              <button class="tier-btn" type="button" data-card-tier="white">
+                <span class="tier-btn-top"><span class="tier-swatch sw-white"></span><span data-i18n="tier_white">白卡</span></span>
+                <span class="tier-req" data-tier-req="white">&lt; $1K</span>
+              </button>
+              <button class="tier-btn active" type="button" data-card-tier="black">
+                <span class="tier-btn-top"><span class="tier-swatch sw-black"></span><span data-i18n="tier_black">黑卡</span></span>
+                <span class="tier-req" data-tier-req="black">≥ $1K</span>
+              </button>
+              <button class="tier-btn" type="button" data-card-tier="blue">
+                <span class="tier-btn-top"><span class="tier-swatch sw-blue"></span><span data-i18n="tier_blue">蓝卡</span></span>
+                <span class="tier-req" data-tier-req="blue">≥ $10K</span>
+              </button>
+            </div>
+
+            <div class="share-control-label" data-i18n="card_metric_lbl">主指标视角</div>
+            <div class="metric-switcher" role="group" aria-label="Card Metric">
+              <button class="metric-btn active" type="button" data-card-metric="usd" data-i18n="card_m_usd">折合 API 费用</button>
+              <button class="metric-btn" type="button" data-card-metric="tokens" data-i18n="card_m_tok">Token 总量</button>
+            </div>
+
+            <div class="share-specs">
+              <span class="share-spec-chip" data-i18n="card_spec_1">1080px 纯矢量 PNG</span>
+              <span class="share-spec-chip" data-i18n="card_spec_2">自适应 · 1:1 · 9:16</span>
+              <span class="share-spec-chip" data-i18n="card_spec_3">中 / EN 双语 · 复制 / 保存 / 分享</span>
+            </div>
+          </div>
+
+          <div class="share-stage">
+            <div class="uc-card" id="ucPreview" data-tier="black" role="img" aria-label="TokenMeter Usage Share Card Preview">
+              <div class="uc-header">
+                <div class="uc-brand">
+                  <span class="uc-glyph">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round">
+                      <path d="M4.5 16.5a8.5 8.5 0 1 1 15 0" stroke="currentColor" opacity="0.28"/>
+                      <path d="M4.5 16.5a8.5 8.5 0 0 1 12.8-7.3" stroke="#38bdf8"/>
+                      <path d="M12 16.5l4.2-5.2" stroke="currentColor"/>
+                    </svg>
+                  </span>
+                  <span>TokenMeter</span>
+                  <span class="uc-tier-pill" id="ucTierPill">黑卡</span>
+                </div>
+                <div class="uc-date">
+                  <span id="ucDateSpan">2026.11.26 – 12.25</span>
+                  <strong>@cassian</strong>
+                </div>
+              </div>
+
+              <div class="uc-hero-top">
+                <span class="uc-eyebrow" id="ucEyebrow">折合 API 价值 · 近 30 天</span>
+                <span class="uc-roi-pill" id="ucRoiPill">↗ 20.9× 回本</span>
+              </div>
+              <div class="uc-hero-value" id="ucHeroValue">$5,012.03</div>
+
+              <div class="uc-telemetry">
+                <div class="uc-tel-item"><small id="ucTelL1">总 Token</small><strong id="ucTelV1">2.64B</strong></div>
+                <div class="uc-tel-item"><small id="ucTelL2">缓存命中</small><strong id="ucTelV2">95%</strong></div>
+                <div class="uc-tel-item"><small id="ucTelL3">调用次数</small><strong id="ucTelV3">90</strong></div>
+                <div class="uc-tel-item"><small id="ucTelL4">活跃天数</small><strong id="ucTelV4">30/30</strong></div>
+              </div>
+
+              <div class="uc-panel">
+                <div class="uc-panel-head">
+                  <span id="ucCurveTitle">累计趋势</span>
+                  <span id="ucCurveAvg">日均 $167.07</span>
+                </div>
+                <svg class="uc-chart-svg" id="ucChartSvg" viewBox="0 0 400 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+                <div class="uc-xticks">
+                  <span id="ucX0">11/26</span>
+                  <span id="ucX1">12/11</span>
+                  <span id="ucX2">12/25</span>
+                </div>
+              </div>
+
+              <div class="uc-panel" style="margin-bottom:0">
+                <div class="uc-panel-head"><span id="ucProvTitle">按工具分布</span></div>
+                <div class="uc-stack-bar" id="ucStackBar"></div>
+                <div id="ucProvRows"></div>
+              </div>
+
+              <div class="uc-footer">
+                <span id="ucDisclosure">按公开 API 单价折算 · 月订阅 $240.00</span>
+                <code>tokenmeter.cassianflorin.com</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Bento Features -->
     <section class="block" id="features">
       <div class="container">
@@ -1715,6 +2282,13 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
                 <td>✓</td>
                 <td class="muted-cell">npm</td>
               </tr>
+              <tr>
+                <td data-i18n="tr_7">用量分享卡片（成就段位 + 1080px PNG）</td>
+                <td class="col-tm" data-i18n="td_card_tm">✓ 白/黑/蓝成就解锁 + 回本 + 中/EN</td>
+                <td>✓</td>
+                <td class="muted-cell">✕</td>
+                <td class="muted-cell">✕</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -1786,6 +2360,7 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
     const I18N = {
       zh: {
         nav_why: "为什么做它",
+        nav_card: "分享卡片",
         nav_features: "核心能力",
         nav_install: "安装使用",
         nav_faq: "常见问题",
@@ -1884,6 +2459,21 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         td_auto_roi: "✓ 自动识别算回本",
         tr_6: "Apple 公证 DMG + Sparkle 2 内置更新",
         td_signed: "✓ 开箱即用 + 一键升级",
+        tr_7: "用量分享卡片（成就段位 + 1080px PNG）",
+        td_card_tm: "✓ 白/黑/蓝成就解锁 + 回本 + 中/EN",
+        card_tag: "NEW IN v1.1.0",
+        card_title: "把你的真实消耗，铸成一张 1080px 成就卡",
+        card_sub: "纯矢量 SwiftUI 渲染，零第三方依赖。白 / 黑 / 蓝三档按真实用量门槛自动解锁（未达标带锁防伪造），内置单调三次累计曲线、严格按窗口折算的回本倍数与中英双语导出。",
+        card_tier_lbl: "体验三档真实成就卡面",
+        tier_white: "白卡",
+        tier_black: "黑卡",
+        tier_blue: "蓝卡",
+        card_metric_lbl: "主指标视角",
+        card_m_usd: "折合 API 费用",
+        card_m_tok: "Token 总量",
+        card_spec_1: "1080px 纯矢量 PNG",
+        card_spec_2: "自适应 · 1:1 · 9:16",
+        card_spec_3: "中 / EN 双语 · 复制 / 保存 / 分享",
         faq_title: "常见问题解答",
         faq_sub: "关于 Orca 日志扫描、官方单价来源、数据隐私与系统兼容性的直接回答。",
         q1: "为什么别的工具扫不到我在 Orca 里的 Antigravity 用量？",
@@ -1901,6 +2491,7 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
       },
       en: {
         nav_why: "Why TokenMeter",
+        nav_card: "Share Card",
         nav_features: "Features",
         nav_install: "Install",
         nav_faq: "FAQ",
@@ -1999,6 +2590,21 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         td_auto_roi: "✓ Auto Plan & ROI",
         tr_6: "Apple Notarized DMG + Sparkle 2 Auto-Update",
         td_signed: "✓ Signed & In-App Update",
+        tr_7: "Usage Share Cards (Earned Tiers + 1080px PNG)",
+        td_card_tm: "✓ Earned Tiers + ROI + ZH/EN",
+        card_tag: "NEW IN v1.1.0",
+        card_title: "Turn real AI usage into a crisp 1080px share card",
+        card_sub: "Pure-vector SwiftUI rendering with zero extra dependencies. White, Black, and Blue tiers unlock strictly by real usage thresholds (locked until earned), featuring a monotone cumulative curve, prorated ROI rigor, and bilingual export.",
+        card_tier_lbl: "Preview earned card tiers",
+        tier_white: "White",
+        tier_black: "Black",
+        tier_blue: "Blue",
+        card_metric_lbl: "Primary metric",
+        card_m_usd: "Est. API Value",
+        card_m_tok: "Total Tokens",
+        card_spec_1: "1080px Vector PNG",
+        card_spec_2: "Dynamic · 1:1 · 9:16",
+        card_spec_3: "ZH / EN · Copy, Save & Share",
         faq_title: "Frequently Asked Questions",
         faq_sub: "Direct answers on Orca workspace discovery, official pricing sources, privacy, and multi-display support.",
         q1: "Why do other macOS monitors miss Antigravity usage inside Orca?",
@@ -2072,9 +2678,77 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
       }
     };
 
+    const CARD_DEMO_DATA = {
+      white: {
+        tierZh: "白卡", tierEn: "STANDARD",
+        dateZh: "2026.12.19 – 12.25", dateEn: "Dec 19 – Dec 25, 2026",
+        xZh: ["12/19", "12/22", "12/25"], xEn: ["Dec 19", "Dec 22", "Dec 25"],
+        rangeZh: "近 7 天", rangeEn: "LAST 7 DAYS",
+        roiZh: "↗ 19.6× 折算回本", roiEn: "↗ 19.6× est. ROI",
+        discZh: "按公开 API 单价折算 · 订阅按窗口折算 $14.00",
+        discEn: "Public API rates · prorated sub $14.00",
+        cache: "95%", reqs: "21", days: "7/7",
+        usd: "$274.63", tok: "144M",
+        avgUsdZh: "日均 $39.23", avgUsdEn: "Avg $39.23/d",
+        avgTokZh: "日均 20.6M", avgTokEn: "Avg 20.6M/d",
+        maxUsdLbl: "$275", midUsdLbl: "$137",
+        maxTokLbl: "144M", midTokLbl: "72M",
+        series: [0.16, 0.30, 0.36, 0.56, 0.74, 0.90, 1.0],
+        providers: [
+          { name: "Claude Code", color: "#f97316", usd: "$190.80", tok: "61.2M", usdPct: 69, tokPct: 43 },
+          { name: "Codex", color: "#22c55e", usd: "$55.44", tok: "36.4M", usdPct: 20, tokPct: 25 },
+          { name: "Antigravity", color: "#3b82f6", usd: "$28.39", tok: "46.8M", usdPct: 11, tokPct: 32 }
+        ]
+      },
+      black: {
+        tierZh: "黑卡", tierEn: "OBSIDIAN",
+        dateZh: "2026.11.26 – 12.25", dateEn: "Nov 26 – Dec 25, 2026",
+        xZh: ["11/26", "12/11", "12/25"], xEn: ["Nov 26", "Dec 11", "Dec 25"],
+        rangeZh: "近 30 天", rangeEn: "LAST 30 DAYS",
+        roiZh: "↗ 20.9× 回本", roiEn: "↗ 20.9× ROI",
+        discZh: "按公开 API 单价折算 · 月订阅 $240.00",
+        discEn: "Public API rates · monthly sub $240.00",
+        cache: "95%", reqs: "90", days: "30/30",
+        usd: "$5,012.03", tok: "2.64B",
+        avgUsdZh: "日均 $167.07", avgUsdEn: "Avg $167.07/d",
+        avgTokZh: "日均 88.0M", avgTokEn: "Avg 88.0M/d",
+        maxUsdLbl: "$5.0K", midUsdLbl: "$2.5K",
+        maxTokLbl: "2.64B", midTokLbl: "1.32B",
+        series: [0.06, 0.14, 0.22, 0.30, 0.41, 0.49, 0.59, 0.70, 0.82, 0.92, 1.0],
+        providers: [
+          { name: "Claude Code", color: "#f97316", usd: "$3,482", tok: "1.12B", usdPct: 69, tokPct: 42 },
+          { name: "Codex", color: "#22c55e", usd: "$1,012", tok: "664M", usdPct: 20, tokPct: 25 },
+          { name: "Antigravity", color: "#3b82f6", usd: "$518.15", tok: "854M", usdPct: 11, tokPct: 33 }
+        ]
+      },
+      blue: {
+        tierZh: "蓝卡", tierEn: "APEX BLUE",
+        dateZh: "2026.09.27 – 12.25", dateEn: "Sep 27 – Dec 25, 2026",
+        xZh: ["9/27", "11/11", "12/25"], xEn: ["Sep 27", "Nov 11", "Dec 25"],
+        rangeZh: "近 3 个月", rangeEn: "LAST 3 MONTHS",
+        roiZh: "↗ 79.7× 折算回本", roiEn: "↗ 79.7× est. ROI",
+        discZh: "按公开 API 单价折算 · 订阅按窗口折算 $720.00",
+        discEn: "Public API rates · prorated sub $720.00",
+        cache: "95%", reqs: "270", days: "90/90",
+        usd: "$57,415", tok: "30.19B",
+        avgUsdZh: "日均 $637.94", avgUsdEn: "Avg $637.94/d",
+        avgTokZh: "日均 335M", avgTokEn: "Avg 335M/d",
+        maxUsdLbl: "$57K", midUsdLbl: "$29K",
+        maxTokLbl: "30.19B", midTokLbl: "15.09B",
+        series: [0.05, 0.13, 0.22, 0.32, 0.42, 0.51, 0.62, 0.72, 0.81, 0.91, 1.0],
+        providers: [
+          { name: "Claude Code", color: "#f97316", usd: "$39,889", tok: "12.79B", usdPct: 69, tokPct: 42 },
+          { name: "Codex", color: "#22c55e", usd: "$11,590", tok: "7.61B", usdPct: 20, tokPct: 25 },
+          { name: "Antigravity", color: "#3b82f6", usd: "$5,936", tok: "9.78B", usdPct: 11, tokPct: 33 }
+        ]
+      }
+    };
+
     let currentLang = (navigator.language || "zh").toLowerCase().startsWith("zh") ? "zh" : "en";
     let currentRange = "7d";
     let currentState = "expanded";
+    let currentCardTier = "black";
+    let currentCardMetric = "usd";
 
     const islandEl = document.getElementById("demoIsland");
     const ambientEl = document.getElementById("desktopAmbient");
@@ -2140,6 +2814,135 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
       `).join("");
     }
 
+    function renderShareCard() {
+      const card = document.getElementById("ucPreview");
+      if (!card) return;
+      const d = CARD_DEMO_DATA[currentCardTier];
+      const isZh = currentLang === "zh";
+      const isUsd = currentCardMetric === "usd";
+
+      card.dataset.tier = currentCardTier;
+      document.querySelectorAll(".tier-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.cardTier === currentCardTier);
+      });
+      document.querySelectorAll(".metric-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.cardMetric === currentCardMetric);
+      });
+
+      const reqLabels = isUsd
+        ? { white: "< $1K", black: "≥ $1K", blue: "≥ $10K" }
+        : { white: "< 100M", black: "≥ 100M", blue: "≥ 1B" };
+      document.querySelectorAll("[data-tier-req]").forEach(el => {
+        el.textContent = reqLabels[el.dataset.tierReq] || "";
+      });
+
+      document.getElementById("ucTierPill").textContent = isZh ? d.tierZh : d.tierEn;
+      document.getElementById("ucDateSpan").textContent = isZh ? d.dateZh : d.dateEn;
+      const rangeText = isZh ? d.rangeZh : d.rangeEn;
+      document.getElementById("ucEyebrow").textContent = isZh
+        ? (isUsd ? "折合 API 价值 · " : "累计 Token 消耗 · ") + rangeText
+        : (isUsd ? "EST. API VALUE · " : "TOTAL TOKENS · ") + rangeText;
+      document.getElementById("ucRoiPill").textContent = isZh ? d.roiZh : d.roiEn;
+      document.getElementById("ucHeroValue").textContent = isUsd ? d.usd : d.tok;
+
+      document.getElementById("ucTelL1").textContent = isZh ? (isUsd ? "总 Token" : "折合 API 费用") : (isUsd ? "Total Tokens" : "Est. API Value");
+      document.getElementById("ucTelV1").textContent = isUsd ? d.tok : d.usd;
+      document.getElementById("ucTelL2").textContent = isZh ? "缓存命中" : "Cache Hit";
+      document.getElementById("ucTelV2").textContent = d.cache;
+      document.getElementById("ucTelL3").textContent = isZh ? "调用次数" : "Requests";
+      document.getElementById("ucTelV3").textContent = d.reqs;
+      document.getElementById("ucTelL4").textContent = isZh ? "活跃天数" : "Active Days";
+      document.getElementById("ucTelV4").textContent = d.days;
+
+      document.getElementById("ucCurveTitle").textContent = isZh ? "累计趋势" : "CUMULATIVE CURVE";
+      document.getElementById("ucCurveAvg").textContent = isUsd
+        ? (isZh ? d.avgUsdZh : d.avgUsdEn)
+        : (isZh ? d.avgTokZh : d.avgTokEn);
+
+      const ticks = isZh ? d.xZh : d.xEn;
+      document.getElementById("ucX0").textContent = ticks[0];
+      document.getElementById("ucX1").textContent = ticks[1];
+      document.getElementById("ucX2").textContent = ticks[2];
+
+      document.getElementById("ucProvTitle").textContent = isZh ? "按工具分布" : "PROVIDER BREAKDOWN";
+      document.getElementById("ucDisclosure").textContent = isZh ? d.discZh : d.discEn;
+
+      // Render smooth monotone SVG curve matching UsageCardCanvasView
+      const svg = document.getElementById("ucChartSvg");
+      const plotLeft = 2, plotRight = 348, padTop = 8, bottomY = 92;
+      const plotW = plotRight - plotLeft, plotH = bottomY - padTop;
+      const pts = d.series.map((v, i) => [
+        plotLeft + (i / Math.max(1, d.series.length - 1)) * plotW,
+        bottomY - v * plotH
+      ]);
+      let lineD = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1];
+        const [x1, y1] = pts[i];
+        const cx = (x0 + x1) * 0.5;
+        lineD += ` C ${cx.toFixed(1)} ${y0.toFixed(1)}, ${cx.toFixed(1)} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      }
+      const areaD = `${lineD} L ${pts[pts.length - 1][0].toFixed(1)} ${bottomY} L ${pts[0][0].toFixed(1)} ${bottomY} Z`;
+      const [ex, ey] = pts[pts.length - 1];
+
+      const palettes = {
+        white: { c1: "#2563eb", c2: "#0a94d1", a1: "rgba(37,99,235,0.20)", grid: "rgba(15,23,42,0.10)", lbl: "#64748b", halo: "rgba(37,99,235,0.28)" },
+        black: { c1: "#3b82f6", c2: "#22d3ee", a1: "rgba(59,130,246,0.26)", grid: "rgba(255,255,255,0.09)", lbl: "#78869e", halo: "rgba(34,211,238,0.45)" },
+        blue:  { c1: "#38bdf8", c2: "#bae6fd", a1: "rgba(56,189,248,0.30)", grid: "rgba(255,255,255,0.12)", lbl: "#8ebaf0", halo: "rgba(125,211,252,0.52)" }
+      };
+      const pal = palettes[currentCardTier];
+      const maxLbl = isUsd ? d.maxUsdLbl : d.maxTokLbl;
+      const midLbl = isUsd ? d.midUsdLbl : d.midTokLbl;
+      const zeroLbl = isUsd ? "$0" : "0";
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="ucLineGrad" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stop-color="${pal.c1}"/>
+            <stop offset="100%" stop-color="${pal.c2}"/>
+          </linearGradient>
+          <linearGradient id="ucAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${pal.a1}"/>
+            <stop offset="100%" stop-color="${pal.c2}" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <line x1="${plotLeft}" y1="${padTop}" x2="${plotRight}" y2="${padTop}" stroke="${pal.grid}" stroke-width="1" stroke-dasharray="3 3.5"/>
+        <line x1="${plotLeft}" y1="${padTop + plotH / 2}" x2="${plotRight}" y2="${padTop + plotH / 2}" stroke="${pal.grid}" stroke-width="1" stroke-dasharray="3 3.5"/>
+        <line x1="${plotLeft}" y1="${bottomY}" x2="${plotRight}" y2="${bottomY}" stroke="${pal.grid}" stroke-width="1"/>
+        <text x="396" y="${padTop + 3}" text-anchor="end" fill="${pal.lbl}" font-size="9" font-weight="600">${maxLbl}</text>
+        <text x="396" y="${padTop + plotH / 2 + 3}" text-anchor="end" fill="${pal.lbl}" font-size="9" font-weight="600">${midLbl}</text>
+        <text x="396" y="${bottomY + 3}" text-anchor="end" fill="${pal.lbl}" font-size="9" font-weight="600">${zeroLbl}</text>
+        <path d="${areaD}" fill="url(#ucAreaGrad)"/>
+        <path d="${lineD}" fill="none" stroke="${pal.halo}" stroke-width="5.5" stroke-linecap="round" opacity="0.45"/>
+        <path d="${lineD}" fill="none" stroke="url(#ucLineGrad)" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="7.5" fill="${pal.halo}" opacity="0.42"/>
+        <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4" fill="${pal.c2}"/>
+        <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="1.8" fill="#ffffff"/>
+      `;
+
+      const sorted = [...d.providers].sort((a, b) => (isUsd ? b.usdPct - a.usdPct : b.tokPct - a.tokPct));
+      document.getElementById("ucStackBar").innerHTML = sorted.map(p => {
+        const pct = isUsd ? p.usdPct : p.tokPct;
+        return `<div class="uc-stack-seg" style="width:${pct}%;background:${p.color}"></div>`;
+      }).join("");
+      document.getElementById("ucProvRows").innerHTML = sorted.map(p => {
+        const pct = isUsd ? p.usdPct : p.tokPct;
+        const primary = isUsd ? p.usd : p.tok;
+        const secondary = isUsd ? p.tok : p.usd;
+        return `<div class="uc-prov-row">
+          <div class="uc-prov-left">
+            <span style="width:6.5px;height:6.5px;border-radius:50%;background:${p.color};flex-shrink:0"></span>
+            <span>${p.name}</span>
+            <span class="uc-prov-pct">${pct}%</span>
+          </div>
+          <div class="uc-prov-right">
+            <span>${secondary}</span>
+            <strong>${primary}</strong>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
     function applyLang(lang) {
       currentLang = lang;
       document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
@@ -2150,6 +2953,7 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
         if (dict[key]) el.innerHTML = dict[key];
       });
       renderRange(currentRange);
+      renderShareCard();
     }
 
     // Island hover & click interactions
@@ -2175,6 +2979,20 @@ Total: <span class="t-green">$578.52</span> | 6,357 reqs | 1.35B tok
 
     document.querySelectorAll(".range-tab").forEach(tab => {
       tab.addEventListener("click", () => renderRange(tab.dataset.range));
+    });
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentCardTier = btn.dataset.cardTier;
+        renderShareCard();
+      });
+    });
+
+    document.querySelectorAll(".metric-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentCardMetric = btn.dataset.cardMetric;
+        renderShareCard();
+      });
     });
 
     langToggle.addEventListener("click", () => applyLang(currentLang === "zh" ? "en" : "zh"));

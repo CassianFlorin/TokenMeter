@@ -22,8 +22,9 @@ TokenMeter automatically discovers every native and Orca Antigravity workspace a
 - **Full Local Read-Only Log Coverage**:
   - Antigravity Native (`~/.gemini/antigravity/conversations/*.db`) & Orca (`~/Library/Application Support/orca/agy-sessions/*/conversations/*.db`) via WAL-safe read-only SQLite + Protobuf parsing.
   - Claude Code (`~/.claude/projects/**/*.jsonl`) with `(message.id, requestId)` streaming deduplication.
-  - OpenAI Codex (`~/.codex/sessions/**/*.jsonl`) with cached-token deduction and snapshot deduplication.
+  - OpenAI Codex (`~/.codex/sessions/**/*.jsonl`, `~/.codex/archived_sessions/**/*.jsonl.zst`, and Orca `codex-accounts`) with native `libzstd` streaming decompression, cached-token deduction, and canonical rollout deduplication.
   - Live quota progress bars from Orca (`~/Library/Application Support/orca/orca-usage-readings.json`).
+- **Usage Share Card Studio (v1.1.0)**: Native pure-vector SwiftUI `ImageRenderer` exporting `1080px`-wide Retina PNGs (Dynamic, 1:1 Square `1080×1080`, 9:16 Story `1080×1920`) with earned **White / Black / Blue** achievement tiers, Fritsch–Carlson monotone cumulative curve, strict window-aligned ROI calculation (exact or transparently prorated), optional Top 3 models & `@handle`, and bilingual Chinese/English export (copy PNG+TIFF, save PNG, macOS native share).
 - **Auto-Synced Official Pricing**: Fetches public per-million-token pricing from OpenRouter (`openrouter.ai/api/v1/models`, LiteLLM fallback) every 24 hours, cached locally in `~/Library/Application Support/TokenMeter/synced_pricing.json` with optional `pricing.json` overrides.
 - **Auto-Detected Local Subscriptions**: Locally reads Codex plan tier from `~/.codex/auth.json` (Free, Go, Plus, Pro Lite, Pro, Business) and Claude plan tier from `~/.claude.json` (Pro, Max 5x, Max 20x) to calculate monthly subscription ROI automatically.
 - **High-Speed mmap Engine**: C-level byte scanning with persistent file-fingerprint caching (~0.6s warm scan on 4GB+ logs; 0ms tab switching via background precomputation).
